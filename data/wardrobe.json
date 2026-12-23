@@ -1,0 +1,66 @@
+[
+  {
+    "id": "1",
+    "name": "White Oxford shirt",
+    "category": "tops",
+    "colour": "white",
+    "style": ["smart casual", "formal"],
+    "seasons": ["spring", "summer", "autumn"]
+  },
+  {
+    "id": "2",
+    "name": "Dark wash slim jeans",
+    "category": "bottoms",
+    "colour": "dark blue",
+    "style": ["casual", "smart casual"],
+    "seasons": ["all"]
+  },
+  {
+    "id": "3",
+    "name": "Black Chelsea boots",
+    "category": "shoes",
+    "colour": "black",
+    "style": ["smart casual", "formal"],
+    "seasons": ["autumn", "winter", "spring"]
+  },
+  {
+    "id": "4",
+    "name": "Camel wool coat",
+    "category": "outerwear",
+    "colour": "camel",
+    "style": ["smart casual", "formal"],
+    "seasons": ["autumn", "winter"]
+  },
+  {
+    "id": "5",
+    "name": "Grey crew-neck sweatshirt",
+    "category": "tops",
+    "colour": "grey",
+    "style": ["casual"],
+    "seasons": ["all"]
+  },
+  {
+    "id": "6",
+    "name": "Black tailored trousers",
+    "category": "bottoms",
+    "colour": "black",
+    "style": ["formal", "smart casual"],
+    "seasons": ["all"]
+  },
+  {
+    "id": "7",
+    "name": "White trainers",
+    "category": "shoes",
+    "colour": "white",
+    "style": ["casual", "smart casual"],
+    "seasons": ["spring", "summer", "autumn"]
+  },
+  {
+    "id": "8",
+    "name": "Navy linen shirt",
+    "category": "tops",
+    "colour": "navy",
+    "style": ["casual", "smart casual"],
+    "seasons": ["spring", "summer"]
+  }
+]
