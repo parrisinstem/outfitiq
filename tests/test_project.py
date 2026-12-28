@@ -1,13 +1,12 @@
 """Checks that run without an API key and cost nothing."""
 
-import json
 import subprocess
 from types import SimpleNamespace
 
 import pytest
 
 from outfitiq.claude import reply_text
-from outfitiq.config import PROJECT_ROOT, WARDROBE_FILE
+from outfitiq.config import PROJECT_ROOT
 
 
 def block(kind, **fields):
@@ -26,13 +25,6 @@ def test_reply_text_says_why_when_there_is_no_text():
     message = SimpleNamespace(content=[block("thinking", thinking="")], stop_reason="max_tokens")
     with pytest.raises(RuntimeError, match="max_tokens"):
         reply_text(message)
-
-
-def test_wardrobe_items_have_unique_ids():
-    items = json.loads(WARDROBE_FILE.read_text(encoding="utf-8"))
-    ids = [item["id"] for item in items]
-    assert ids
-    assert len(ids) == len(set(ids))
 
 
 @pytest.mark.parametrize("path", [".env", ".env.local", "data/photos/coat.jpg"])

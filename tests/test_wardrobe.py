@@ -1,0 +1,44 @@
+"""Checks on the wardrobe and the stylist's instructions."""
+
+import pytest
+from pydantic import ValidationError
+
+from outfitiq.stylist import build_system_prompt
+from outfitiq.wardrobe import Wardrobe, load_wardrobe
+
+HIJAB = {
+    "id": "h1",
+    "name": "Sage chiffon hijab",
+    "colour": "sage",
+    "texture": "chiffon",
+    "style": ["smart casual"],
+    "seasons": ["all"],
+}
+
+
+def test_the_real_wardrobe_file_loads():
+    assert load_wardrobe().all_items()
+
+
+def test_a_hijab_needs_a_texture():
+    without_texture = {key: value for key, value in HIJAB.items() if key != "texture"}
+    with pytest.raises(ValidationError, match="texture"):
+        Wardrobe(hijabs=[without_texture])
+
+
+def test_a_misspelt_detail_is_rejected():
+    with pytest.raises(ValidationError, match="color"):
+        Wardrobe(hijabs=[HIJAB | {"color": "sage"}])
+
+
+def test_two_items_cannot_share_an_id_across_sections():
+    top = {"id": "h1", "name": "White top", "colour": "white", "style": [], "seasons": ["all"]}
+    with pytest.raises(ValidationError, match="share the id"):
+        Wardrobe(hijabs=[HIJAB], tops=[top])
+
+
+def test_the_stylist_is_told_about_items_and_empty_sections():
+    prompt = build_system_prompt(Wardrobe(hijabs=[HIJAB]))
+    assert "- Sage chiffon hijab (" in prompt
+    assert "texture: chiffon" in prompt
+    assert "coats:\n- (empty)" in prompt
