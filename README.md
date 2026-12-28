@@ -16,8 +16,8 @@ It is being built in small stages, and each one works on its own.
 |---|---|---|
 | 00 Clean start | Python project, tests, protected keys | Done |
 | [01 Wardrobe and first calls](01-llm-basics/) | A chat with a stylist who knows your clothes | Done |
-| [02 Photo tagging](02-prompting/) | A photo becomes a wardrobe entry | Built, not yet scored |
-| [03 Daily outfit](03-tools/) | Today's outfit for the real weather | Planned |
+| [02 Photo tagging](02-prompting/) | A photo becomes a wardrobe entry | Built, being scored |
+| [03 Daily outfit](03-tools/) | Today's outfit for the real weather | Built |
 | [04 Chat and plan my week](04-agent/) | An agent that plans seven days | Planned |
 | [05 Wardrobe server](05-mcp-server/) | Other apps can search the wardrobe | Planned |
 
@@ -31,8 +31,9 @@ You need [uv](https://docs.astral.sh/uv/getting-started/installation/), which in
 git clone https://github.com/parrisinstem/outfitiq.git
 cd outfitiq
 uv sync
-cp .env.example .env        # then paste your key into .env
+cp .env.example .env        # then add your key and city to .env
 uv run python 01-llm-basics/stylist_chat.py
+uv run python 03-tools/daily_outfit.py work
 ```
 
 If you use the [ant command line tool](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart), `ant auth login` works in place of a key. Delete the empty `ANTHROPIC_API_KEY` line from `.env` if you go that way.
@@ -42,7 +43,7 @@ Run the tests with `uv run pytest`. They need no key and cost nothing.
 ## How the code is organised
 
 ```
-src/outfitiq/       Shared code: settings, Claude client, wardrobe, stylist, photo tagging, scoring
+src/outfitiq/       Shared code: settings, Claude client, wardrobe, stylist, photo tagging, scoring, weather, daily outfit
 01-llm-basics/ …    One folder per stage: scripts to run, and a README
 data/wardrobe.json  The clothes
 tests/              Checks that run without calling Claude
@@ -55,6 +56,8 @@ tests/              Checks that run without calling Claude
 **Exact versions, locked:** `uv.lock` records the exact version of every library. An earlier version of this project broke because a library update removed a setting it relied on.
 
 **A section for each type of clothing:** Hijabs, tops, dresses, jeans, trousers, tracksuits, shoes and coats each have their own section and details. The file is checked when it loads, so a typo is reported straight away.
+
+**Code sets the rules, Claude has the taste:** For the daily outfit, code picks out the clothes that suit the day and checks the final answer. Claude only chooses the combination. That keeps the rules reliable and the advice human.
 
 **A person approves every tag:** Claude suggests the details from a photo, and nothing is saved until you say yes.
 

@@ -1,5 +1,43 @@
 # Stage 03: Daily outfit
 
-**Status:** planned.
+**Status:** built.
 
-Suggests one outfit for today. The code fetches the weather from [Open-Meteo](https://open-meteo.com/), filters the wardrobe, then asks Claude once to choose. The steps are always the same, which makes this a workflow.
+## What it does
+
+One command suggests an outfit for today, from your own clothes and for the real weather.
+
+```bash
+uv run python 03-tools/daily_outfit.py work
+```
+
+The occasion can be `everyday`, `work`, `gym`, `dinner` or `event`. Set your city in `.env` first, as `OUTFITIQ_CITY=London`.
+
+## How it works
+
+1. **Get the weather:** code asks [Open-Meteo](https://open-meteo.com/) for today's forecast.
+2. **Filter the wardrobe:** code keeps the items that suit the occasion, the season and the weather.
+3. **Choose:** Claude picks a combination from what is left and explains why.
+4. **Check:** code confirms every item is on the list and the outfit is complete. If not, it tells Claude what is wrong and asks once more.
+
+The steps never change and Claude never decides what happens next. That makes this a workflow, not an agent.
+
+## Why Claude doesn't call the tools yet
+
+The weather and the wardrobe are needed every single time, so there is nothing for Claude to decide. Calling them from code is quicker, costs less and always happens. In stage 04, where the right next step depends on the conversation, the same functions become tools that Claude can call.
+
+## The rules
+
+| Rule | Value | Where |
+|---|---|---|
+| Wet day | 50% chance of rain or more | `weather.py` |
+| Coat needed | Wet, or the warmest point feels below 14°C | `weather.py` |
+| Shoes on a wet day | Skips any marked `"suits_rain": false` | `outfit.py` |
+| Full outfit | Top and bottoms, or a dress or tracksuit, plus a hijab, shoes and any coat needed | `outfit.py` |
+
+If a hijab, shoes or coat is needed but nothing suits, the outfit still appears and says what is missing.
+
+## Limits
+
+- **No memory:** it can suggest the same outfit two days running. Planning the week comes in stage 04.
+- **UK seasons:** the season comes from the month.
+- **The rules are starting points:** 14°C and 50% are sensible guesses, so change them if they don't suit you.
