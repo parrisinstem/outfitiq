@@ -16,7 +16,7 @@ It is being built in small stages, and each one works on its own.
 |---|---|---|
 | 00 Clean start | Python project, tests, protected keys | Done |
 | [01 Wardrobe and first calls](01-llm-basics/) | A chat with a stylist who knows your clothes | Done |
-| [02 Photo tagging](02-prompting/) | A photo becomes a wardrobe entry | Planned |
+| [02 Photo tagging](02-prompting/) | A photo becomes a wardrobe entry | Built, not yet scored |
 | [03 Daily outfit](03-tools/) | Today's outfit for the real weather | Planned |
 | [04 Chat and plan my week](04-agent/) | An agent that plans seven days | Planned |
 | [05 Wardrobe server](05-mcp-server/) | Other apps can search the wardrobe | Planned |
@@ -42,7 +42,7 @@ Run the tests with `uv run pytest`. They need no key and cost nothing.
 ## How the code is organised
 
 ```
-src/outfitiq/       Shared code: settings, Claude client, wardrobe, stylist
+src/outfitiq/       Shared code: settings, Claude client, wardrobe, stylist, photo tagging, scoring
 01-llm-basics/ …    One folder per stage: scripts to run, and a README
 data/wardrobe.json  The clothes
 tests/              Checks that run without calling Claude
@@ -54,9 +54,15 @@ tests/              Checks that run without calling Claude
 
 **Exact versions, locked:** `uv.lock` records the exact version of every library. An earlier version of this project broke because a library update removed a setting it relied on.
 
-**A section for each type of clothing:** Hijabs, tops, jeans, trousers, tracksuits, shoes and coats each have their own section and details. The file is checked when it loads, so a typo is reported straight away.
+**A section for each type of clothing:** Hijabs, tops, dresses, jeans, trousers, tracksuits, shoes and coats each have their own section and details. The file is checked when it loads, so a typo is reported straight away.
+
+**A person approves every tag:** Claude suggests the details from a photo, and nothing is saved until you say yes.
+
+**Occasions are tags, not sections:** One pair of trousers can suit both work and dinner. A tag lets it belong to both without being listed twice.
 
 **A JSON file, not a database:** One person's wardrobe is a short list. A file is easy to read and edit, and can be replaced later if the project outgrows it.
+
+**Photos lose their hidden details:** Each photo is shrunk and saved afresh before it goes to Claude, which removes its location data.
 
 **Keys and photos never reach git:** `.env` and `data/photos/` are ignored, and a test checks that they stay that way.
 

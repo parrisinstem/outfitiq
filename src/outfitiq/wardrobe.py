@@ -4,6 +4,7 @@ Each section has its own class. They all inherit the shared details from Item
 and add only what is special about that type of clothing.
 """
 
+import json
 from pathlib import Path
 from typing import Literal
 
@@ -12,6 +13,10 @@ from pydantic import BaseModel, ConfigDict, model_validator
 from outfitiq.config import WARDROBE_FILE
 
 Season = Literal["spring", "summer", "autumn", "winter", "all"]
+
+# Where you would wear something. An item can suit several, so this is a tag
+# on the item and not a section. "event" covers weddings and black tie.
+Occasion = Literal["everyday", "work", "gym", "dinner", "event"]
 
 
 class Item(BaseModel):
@@ -23,7 +28,7 @@ class Item(BaseModel):
     id: str
     name: str
     colour: str
-    style: list[str]
+    occasions: list[Occasion]
     seasons: list[Season]
 
 
@@ -32,6 +37,11 @@ class Hijab(Item):
 
 
 class Top(Item):
+    sleeves: Literal["short", "long"] | None = None
+
+
+class Dress(Item):
+    length: Literal["knee", "midi", "maxi"] | None = None
     sleeves: Literal["short", "long"] | None = None
 
 
@@ -62,6 +72,7 @@ class Wardrobe(BaseModel):
 
     hijabs: list[Hijab] = []
     tops: list[Top] = []
+    dresses: list[Dress] = []
     jeans: list[Jeans] = []
     trousers: list[Trousers] = []
     tracksuits: list[Tracksuit] = []
@@ -87,3 +98,24 @@ class Wardrobe(BaseModel):
 def load_wardrobe(path: Path = WARDROBE_FILE) -> Wardrobe:
     """Read the file and check it. Raises an error that names the bad item."""
     return Wardrobe.model_validate_json(path.read_text(encoding="utf-8"))
+
+
+def add_item(wardrobe: Wardrobe, section: str, details: dict) -> Wardrobe:
+    """Return a new wardrobe with one more item, after running every check again."""
+    data = wardrobe.model_dump(exclude_none=True)
+    taken = {item.id for item in wardrobe.all_items()}
+    number = 1
+    while f"{section}-{number}" in taken:
+        number += 1
+    data[section].append({"id": f"{section}-{number}", **details})
+    return Wardrobe.model_validate(data)
+
+
+def save_wardrobe(wardrobe: Wardrobe, path: Path = WARDROBE_FILE) -> None:
+    """Write one item per line, so the file stays easy to read and edit."""
+    sections = []
+    for name, items in wardrobe.sections().items():
+        rows = [json.dumps(item.model_dump(exclude_none=True), ensure_ascii=False) for item in items]
+        body = "[\n    " + ",\n    ".join(rows) + "\n  ]" if rows else "[]"
+        sections.append(f'  "{name}": {body}')
+    path.write_text("{\n" + ",\n".join(sections) + "\n}\n", encoding="utf-8")

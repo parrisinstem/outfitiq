@@ -1,22 +1,23 @@
 {
   "hijabs": [],
   "tops": [
-    {"id": "1", "name": "White Oxford shirt", "colour": "white", "style": ["smart casual", "formal"], "seasons": ["spring", "summer", "autumn"]},
-    {"id": "5", "name": "Grey crew-neck sweatshirt", "colour": "grey", "style": ["casual"], "seasons": ["all"]},
-    {"id": "8", "name": "Navy linen shirt", "colour": "navy", "style": ["casual", "smart casual"], "seasons": ["spring", "summer"]}
+    {"id": "1", "name": "White Oxford shirt", "colour": "white", "occasions": ["work", "dinner", "event"], "seasons": ["spring", "summer", "autumn"]},
+    {"id": "5", "name": "Grey crew-neck sweatshirt", "colour": "grey", "occasions": ["everyday"], "seasons": ["all"]},
+    {"id": "8", "name": "Navy linen shirt", "colour": "navy", "occasions": ["everyday", "work", "dinner"], "seasons": ["spring", "summer"]}
   ],
+  "dresses": [],
   "jeans": [
-    {"id": "2", "name": "Dark wash slim jeans", "colour": "dark blue", "style": ["casual", "smart casual"], "seasons": ["all"], "fit": "slim"}
+    {"id": "2", "name": "Dark wash slim jeans", "colour": "dark blue", "occasions": ["everyday", "work", "dinner"], "seasons": ["all"], "fit": "slim"}
   ],
   "trousers": [
-    {"id": "6", "name": "Black tailored trousers", "colour": "black", "style": ["formal", "smart casual"], "seasons": ["all"]}
+    {"id": "6", "name": "Black tailored trousers", "colour": "black", "occasions": ["work", "dinner", "event"], "seasons": ["all"]}
   ],
   "tracksuits": [],
   "shoes": [
-    {"id": "3", "name": "Black Chelsea boots", "colour": "black", "style": ["smart casual", "formal"], "seasons": ["autumn", "winter", "spring"]},
-    {"id": "7", "name": "White trainers", "colour": "white", "style": ["casual", "smart casual"], "seasons": ["spring", "summer", "autumn"]}
+    {"id": "3", "name": "Black Chelsea boots", "colour": "black", "occasions": ["work", "dinner", "event"], "seasons": ["autumn", "winter", "spring"]},
+    {"id": "7", "name": "White trainers", "colour": "white", "occasions": ["everyday", "work", "dinner"], "seasons": ["spring", "summer", "autumn"]}
   ],
   "coats": [
-    {"id": "4", "name": "Camel wool coat", "colour": "camel", "style": ["smart casual", "formal"], "seasons": ["autumn", "winter"]}
+    {"id": "4", "name": "Camel wool coat", "colour": "camel", "occasions": ["work", "dinner", "event"], "seasons": ["autumn", "winter"]}
   ]
 }

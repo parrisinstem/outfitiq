@@ -11,7 +11,7 @@ HIJAB = {
     "name": "Sage chiffon hijab",
     "colour": "sage",
     "texture": "chiffon",
-    "style": ["smart casual"],
+    "occasions": ["work", "dinner"],
     "seasons": ["all"],
 }
 
@@ -26,13 +26,18 @@ def test_a_hijab_needs_a_texture():
         Wardrobe(hijabs=[without_texture])
 
 
+def test_an_unknown_occasion_is_rejected():
+    with pytest.raises(ValidationError, match="occasions"):
+        Wardrobe(hijabs=[HIJAB | {"occasions": ["brunch"]}])
+
+
 def test_a_misspelt_detail_is_rejected():
     with pytest.raises(ValidationError, match="color"):
         Wardrobe(hijabs=[HIJAB | {"color": "sage"}])
 
 
 def test_two_items_cannot_share_an_id_across_sections():
-    top = {"id": "h1", "name": "White top", "colour": "white", "style": [], "seasons": ["all"]}
+    top = {"id": "h1", "name": "White top", "colour": "white", "occasions": [], "seasons": ["all"]}
     with pytest.raises(ValidationError, match="share the id"):
         Wardrobe(hijabs=[HIJAB], tops=[top])
 
@@ -41,4 +46,5 @@ def test_the_stylist_is_told_about_items_and_empty_sections():
     prompt = build_system_prompt(Wardrobe(hijabs=[HIJAB]))
     assert "- Sage chiffon hijab (" in prompt
     assert "texture: chiffon" in prompt
+    assert "occasions: work, dinner" in prompt
     assert "coats:\n- (empty)" in prompt
