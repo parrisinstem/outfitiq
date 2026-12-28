@@ -54,9 +54,11 @@ tests/              Checks that run without calling Claude
 
 **Exact versions, locked:** `uv.lock` records the exact version of every library. An earlier version of this project broke because a library update removed a setting it relied on.
 
-**A section for each type of clothing:** Hijabs, tops, jeans, trousers, tracksuits, shoes and coats each have their own section and details. The file is checked when it loads, so a typo is reported straight away.
+**A section for each type of clothing:** Hijabs, tops, dresses, jeans, trousers, tracksuits, shoes and coats each have their own section and details. The file is checked when it loads, so a typo is reported straight away.
 
 **A person approves every tag:** Claude suggests the details from a photo, and nothing is saved until you say yes.
+
+**Occasions are tags, not sections:** One pair of trousers can suit both work and dinner. A tag lets it belong to both without being listed twice.
 
 **A JSON file, not a database:** One person's wardrobe is a short list. A file is easy to read and edit, and can be replaced later if the project outgrows it.
 

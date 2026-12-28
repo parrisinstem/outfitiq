@@ -14,6 +14,10 @@ from outfitiq.config import WARDROBE_FILE
 
 Season = Literal["spring", "summer", "autumn", "winter", "all"]
 
+# Where you would wear something. An item can suit several, so this is a tag
+# on the item and not a section. "event" covers weddings and black tie.
+Occasion = Literal["everyday", "work", "gym", "dinner", "event"]
+
 
 class Item(BaseModel):
     """Details every piece of clothing has."""
@@ -24,7 +28,7 @@ class Item(BaseModel):
     id: str
     name: str
     colour: str
-    style: list[str]
+    occasions: list[Occasion]
     seasons: list[Season]
 
 
@@ -33,6 +37,11 @@ class Hijab(Item):
 
 
 class Top(Item):
+    sleeves: Literal["short", "long"] | None = None
+
+
+class Dress(Item):
+    length: Literal["knee", "midi", "maxi"] | None = None
     sleeves: Literal["short", "long"] | None = None
 
 
@@ -63,6 +72,7 @@ class Wardrobe(BaseModel):
 
     hijabs: list[Hijab] = []
     tops: list[Top] = []
+    dresses: list[Dress] = []
     jeans: list[Jeans] = []
     trousers: list[Trousers] = []
     tracksuits: list[Tracksuit] = []

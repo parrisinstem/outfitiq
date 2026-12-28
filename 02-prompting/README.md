@@ -42,11 +42,11 @@ It makes one call per photo for each version, prints every mistake, and gives a 
 ## How it works
 
 1. The photo is turned upright, shrunk to 1024 pixels and saved afresh, which removes its location data.
-2. Claude has to answer in a fixed format. Section, colour, texture and style come from set lists.
+2. Claude has to answer in a fixed format. Section, colour, texture and occasions come from set lists.
 3. The code checks the answer, and you approve it before anything is saved.
 
 ## Limits
 
 - **Small test set:** with 20 photos, one photo is worth 5 points out of 100. Treat small differences between versions as a tie.
 - **Colour depends on the light:** daylight gives better photos than a warm bulb.
-- **Style and season are not scored:** two people could fairly disagree about them.
+- **Occasions and seasons are not scored:** two people could fairly disagree about them.

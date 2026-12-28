@@ -27,7 +27,7 @@ def tags(**changes):
         "name": "Sage chiffon hijab",
         "colour": "sage",
         "texture": "chiffon",
-        "style": ["smart casual"],
+        "occasions": ["work", "dinner"],
         "seasons": ["all"],
     }
     return PhotoTags(**(details | changes))

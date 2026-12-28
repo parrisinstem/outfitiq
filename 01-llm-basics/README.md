@@ -26,14 +26,15 @@ uv run python 01-llm-basics/stylist_chat.py
 Clothes live in `data/wardrobe.json`, one section per type. To add a hijab, put a line like this inside the `hijabs` brackets, with a comma between items:
 
 ```json
-{"id": "h1", "name": "Sage chiffon hijab", "colour": "sage", "texture": "chiffon", "style": ["smart casual"], "seasons": ["all"]}
+{"id": "h1", "name": "Sage chiffon hijab", "colour": "sage", "texture": "chiffon", "occasions": ["work", "dinner"], "seasons": ["all"]}
 ```
 
-Every item needs an `id` that nothing else uses, a `name`, a `colour`, a list of `style` words and a list of `seasons`. Hijabs also need a `texture`. These details are optional:
+Every item needs an `id` that nothing else uses, a `name`, a `colour`, a list of `occasions` and a list of `seasons`. The occasions are `everyday`, `work`, `gym`, `dinner` and `event`, and an item can have several. Hijabs also need a `texture`. These details are optional:
 
 | Section | Optional detail |
 |---|---|
 | `tops` | `sleeves`: `"short"` or `"long"` |
+| `dresses` | `length`: `"knee"`, `"midi"` or `"maxi"`, and `sleeves` |
 | `jeans`, `trousers` | `fit`: any word, such as `"wide"` |
 | `tracksuits` | `full_set`: `true` or `false` |
 | `shoes` | `suits_rain`: `true` or `false` |

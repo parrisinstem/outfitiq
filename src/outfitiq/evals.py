@@ -11,7 +11,7 @@ from outfitiq.tagging import Colour, PhotoTags, Section, Texture
 PHOTOS_DIR = PROJECT_ROOT / "data" / "photos"
 LABELS_FILE = PHOTOS_DIR / "labels.json"
 
-# Only details with one right answer are scored. Style and season are opinions.
+# Only details with one right answer are scored. Occasion and season are opinions.
 SCORED = ("section", "colour", "texture")
 
 

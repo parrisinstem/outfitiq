@@ -11,7 +11,7 @@ from pillow_heif import register_heif_opener
 from pydantic import BaseModel, ConfigDict, Field
 
 from outfitiq.config import MAX_TOKENS, MODEL, PROJECT_ROOT
-from outfitiq.wardrobe import Season
+from outfitiq.wardrobe import Occasion, Season
 
 # iPhones save photos as HEIC. This teaches Pillow to open them.
 register_heif_opener()
@@ -21,13 +21,12 @@ DEFAULT_PROMPT = "v2"
 LONGEST_SIDE = 1024  # pixels: enough to see fabric, and small enough to keep calls cheap
 
 # Fixed lists, so two answers can be compared exactly when we score them.
-Section = Literal["hijabs", "tops", "jeans", "trousers", "tracksuits", "shoes", "coats"]
+Section = Literal["hijabs", "tops", "dresses", "jeans", "trousers", "tracksuits", "shoes", "coats"]
 Colour = Literal[
     "black", "white", "grey", "cream", "beige", "camel", "brown", "red", "burgundy",
     "pink", "orange", "yellow", "green", "sage", "blue", "navy", "purple", "multicoloured",
 ]
 Texture = Literal["chiffon", "jersey", "satin", "cotton", "crinkle", "other"]
-Style = Literal["casual", "smart casual", "formal", "sporty"]
 
 
 class PhotoTags(BaseModel):
@@ -40,12 +39,12 @@ class PhotoTags(BaseModel):
     name: str = Field(description="Short everyday name, such as 'Sage chiffon hijab'")
     colour: Colour = Field(description="The main colour of the item")
     texture: Texture | None = Field(description="Hijabs only. Null for everything else")
-    style: list[Style]
+    occasions: list[Occasion]
     seasons: list[Season]
 
     def item_details(self) -> dict:
         """Only the details a wardrobe item stores."""
-        details = self.model_dump(include={"name", "colour", "style", "seasons"})
+        details = self.model_dump(include={"name", "colour", "occasions", "seasons"})
         if self.section == "hijabs":
             details["texture"] = self.texture or "other"
         return details
