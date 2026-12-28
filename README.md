@@ -1,42 +1,63 @@
-# OutfitIQ — Your Personal AI Stylist
+# Outfit IQ
 
-An AI-powered fashion styling app built with Next.js and Claude.
+Outfit IQ is an AI stylist that knows what is in your wardrobe. Ask it what to wear and it suggests an outfit from clothes you already own, suited to the weather and your plans.
 
-## Getting Started
+## The idea
 
-### 1. Install dependencies
+Most style advice assumes you will buy something new. Outfit IQ starts with what you have. You tell it about your clothes once, and it then helps in three ways:
+
+- **Today:** what to wear, given the weather
+- **This week:** seven outfits planned around your diary
+- **Any time:** a chat with a stylist who has seen your wardrobe
+
+It is being built in small stages, and each one works on its own.
+
+| Stage | What it adds | Status |
+|---|---|---|
+| 00 Clean start | Python project, tests, protected keys | Done |
+| [01 Wardrobe and first calls](01-llm-basics/) | A chat with the stylist | In progress |
+| [02 Photo tagging](02-prompting/) | A photo becomes a wardrobe entry | Planned |
+| [03 Daily outfit](03-tools/) | Today's outfit for the real weather | Planned |
+| [04 Chat and plan my week](04-agent/) | An agent that plans seven days | Planned |
+| [05 Wardrobe server](05-mcp-server/) | Other apps can search the wardrobe | Planned |
+
+Suggestions from shops, for things you don't own, are planned for a later version.
+
+## Run it yourself
+
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/), which installs Python and the libraries for you, and an [Anthropic API key](https://platform.claude.com/).
+
 ```bash
-npm install
+git clone https://github.com/parrisinstem/outfitiq.git
+cd outfitiq
+uv sync
+cp .env.example .env        # then paste your key into .env
+uv run python 01-llm-basics/first_call.py
 ```
 
-### 2. Add your API key
-Open `.env.local` and replace `your_api_key_here` with your real Anthropic API key.
-Get one free at: https://console.anthropic.com
+If you use the [ant command line tool](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart), `ant auth login` works in place of a key. Delete the empty `ANTHROPIC_API_KEY` line from `.env` if you go that way.
 
-### 3. Run the dev server
-```bash
-npm run dev
-```
+Run the tests with `uv run pytest`. They need no key and cost nothing.
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
----
-
-## Project Structure
+## How the code is organised
 
 ```
-outfitiq/
-├── app/
-│   ├── page.tsx          # Landing page
-│   ├── quiz/page.tsx     # Style onboarding quiz
-│   ├── stylist/page.tsx  # AI chat interface
-│   └── api/chat/route.ts # Claude API endpoint
-├── lib/
-│   └── types.ts          # Shared TypeScript types
-└── .env.local            # Your API key (never commit this)
+src/outfitiq/       Shared code: settings, the Claude client
+01-llm-basics/ …    One folder per stage: scripts to run, and a README
+data/wardrobe.json  The clothes
+tests/              Checks that run without calling Claude
 ```
 
-## Roadmap
-- [ ] Phase 2: Wardrobe upload & outfit builder
-- [ ] Phase 3: Affiliate product recommendations (ASOS, Farfetch APIs)
-- [ ] Phase 4: Subscription tier
+## Design decisions
+
+**One place for the model name:** Every script reads it from `config.py`, so trying a different model is a one-line change.
+
+**Exact versions, locked:** `uv.lock` records the exact version of every library. An earlier version of this project broke because a library update removed a setting it relied on.
+
+**A JSON file, not a database:** One person's wardrobe is a short list. A file is easy to read and edit, and can be replaced later if the project outgrows it.
+
+**Keys and photos never reach git:** `.env` and `data/photos/` are ignored, and a test checks that they stay that way.
+
+## The first version
+
+Outfit IQ began as a Next.js web app. It is kept for reference on the [`prototype`](https://github.com/parrisinstem/outfitiq/tree/prototype) branch. It is no longer maintained, so please don't deploy it.

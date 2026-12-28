@@ -1,3 +1,19 @@
-.env.local
+# Secrets: every .env file except the empty template
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Personal photos stay on your own machine
+data/photos/
+
+# Left over from the old web app
 .next/
 node_modules/
+
+.DS_Store
