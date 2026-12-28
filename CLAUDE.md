@@ -9,13 +9,13 @@ An AI stylist built on the Claude API: it knows my wardrobe, checks the weather 
 - Keep the code simple: plain Python, no frameworks unless I ask.
 
 ## Structure
-- src/outfitiq/: code shared by the stages (settings, Claude client)
-- 01-llm-basics/: first calls, multi-turn chat, effort
+- src/outfitiq/: code shared by the stages (settings, Claude client, wardrobe, stylist prompt)
+- 01-llm-basics/: first calls, multi-turn chat, effort, stylist chat
 - 02-prompting/: photo tagging, prompt versions, eval
 - 03-tools/: daily outfit, using weather (Open-Meteo) and wardrobe search
 - 04-agent/: stylist chat and weekly planner, max 10 steps
 - 05-mcp-server/: wardrobe MCP server
-- data/wardrobe.json: my clothes
+- data/wardrobe.json: my clothes, one section per type
 - tests/: must run without an API key
 - Each stage folder has a README: what it does, how to run it, what went wrong.
 
