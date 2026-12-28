@@ -39,5 +39,6 @@ If a hijab, shoes or coat is needed but nothing suits, the outfit still appears 
 ## Limits
 
 - **No memory:** it can suggest the same outfit two days running. Planning the week comes in stage 04.
+- **Weather allowance:** the free service limits requests per network address. A shared cloud server can run out because of other people's use.
 - **UK seasons:** the season comes from the month.
 - **The rules are starting points:** 14°C and 50% are sensible guesses, so change them if they don't suit you.

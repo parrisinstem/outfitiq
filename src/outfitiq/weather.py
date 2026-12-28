@@ -60,5 +60,7 @@ def get_weather(city: str) -> Weather:
 
 def _get(url: str, params: dict) -> dict:
     response = requests.get(url, params=params, timeout=TIMEOUT)
+    if response.status_code == 429:
+        raise ValueError("The free weather service has had too many requests today from your network")
     response.raise_for_status()
     return response.json()

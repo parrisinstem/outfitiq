@@ -136,6 +136,14 @@ def test_the_forecast_is_read_correctly(monkeypatch):
     assert found.needs_coat
 
 
+def test_the_free_limit_is_explained(monkeypatch):
+    monkeypatch.setattr(
+        weather_module.requests, "get", lambda *args, **kwargs: SimpleNamespace(status_code=429)
+    )
+    with pytest.raises(ValueError, match="too many requests"):
+        get_weather("London")
+
+
 def test_an_unknown_city_is_explained(monkeypatch):
     monkeypatch.setattr(weather_module, "_get", lambda url, params: {})
     with pytest.raises(ValueError, match="Atlantis"):
