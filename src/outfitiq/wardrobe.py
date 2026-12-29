@@ -45,6 +45,10 @@ class Dress(Item):
     sleeves: Literal["short", "long"] | None = None
 
 
+class Skirt(Item):
+    length: Literal["knee", "midi", "maxi"] | None = None
+
+
 class Jeans(Item):
     fit: str | None = None
 
@@ -73,6 +77,7 @@ class Wardrobe(BaseModel):
     hijabs: list[Hijab] = []
     tops: list[Top] = []
     dresses: list[Dress] = []
+    skirts: list[Skirt] = []
     jeans: list[Jeans] = []
     trousers: list[Trousers] = []
     tracksuits: list[Tracksuit] = []
