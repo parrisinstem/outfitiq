@@ -81,19 +81,18 @@ def scored_details(label: Label) -> list[str]:
 
 def mistakes(labels: list[Label], items: list[ItemTags]) -> list[str]:
     problems = []
+    extra = list(items)
     for label, item in pair_up(labels, items):
         if item is None:
             problems.append(f"missed the {label.colour} item in {label.section}")
             continue
+        extra.remove(item)
         problems += [
             f"{item.name}: {detail} should be {getattr(label, detail)}, got {getattr(item, detail)}"
             for detail in scored_details(label)
             if getattr(label, detail) != getattr(item, detail)
         ]
-    extra = len(items) - sum(item is not None for _, item in pair_up(labels, items))
-    if extra:
-        problems.append(f"{extra} more tagged than you labelled")
-    return problems
+    return problems + [f"not in your labels: {item.name} ({item.section})" for item in extra]
 
 
 def summarise(results: list[tuple[list[Label], list[ItemTags]]]) -> dict[str, tuple[int, int]]:

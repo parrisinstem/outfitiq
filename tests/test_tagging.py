@@ -98,7 +98,7 @@ def test_scoring_matches_items_whatever_their_order():
         "Sage chiffon hijab: texture should be satin, got chiffon",
         "Pink top: colour should be red, got pink",
         "missed the blue item in jeans",
-        "1 more tagged than you labelled",
+        "not in your labels: Black boots (shoes)",
     ]
     assert summarise([(labels, items)]) == {
         "real": (3, 4),
