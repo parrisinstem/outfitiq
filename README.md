@@ -16,7 +16,7 @@ It is being built in small stages, and each one works on its own.
 |---|---|---|
 | 00 Clean start | Python project, tests, protected keys | Done |
 | [01 Wardrobe and first calls](01-llm-basics/) | A chat with a stylist who knows your clothes | Done |
-| [02 Photo tagging](02-prompting/) | A photo becomes a wardrobe entry | Built, not yet scored |
+| [02 Photo tagging](02-prompting/) | A photo becomes a wardrobe entry | Done |
 | [03 Daily outfit](03-tools/) | Today's outfit for the real weather | Planned |
 | [04 Chat and plan my week](04-agent/) | An agent that plans seven days | Planned |
 | [05 Wardrobe server](05-mcp-server/) | Other apps can search the wardrobe | Planned |

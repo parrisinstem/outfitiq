@@ -17,7 +17,7 @@ from outfitiq.wardrobe import Occasion, Season
 register_heif_opener()
 
 PROMPTS_DIR = PROJECT_ROOT / "02-prompting" / "prompts"
-DEFAULT_PROMPT = "v3"
+DEFAULT_PROMPT = "v4"
 LONGEST_SIDE = 1024  # pixels: enough to see fabric, and small enough to keep calls cheap
 
 # Fixed lists, so two answers can be compared exactly when we score them.
