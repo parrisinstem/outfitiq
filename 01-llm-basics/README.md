@@ -35,6 +35,7 @@ Every item needs an `id` that nothing else uses, a `name`, a `colour`, a list of
 |---|---|
 | `tops` | `sleeves`: `"short"` or `"long"` |
 | `dresses` | `length`: `"knee"`, `"midi"` or `"maxi"`, and `sleeves` |
+| `skirts` | `length`: `"knee"`, `"midi"` or `"maxi"` |
 | `jeans`, `trousers` | `fit`: any word, such as `"wide"` |
 | `tracksuits` | `full_set`: `true` or `false` |
 | `shoes` | `suits_rain`: `true` or `false` |

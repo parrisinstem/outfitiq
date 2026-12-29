@@ -1,23 +1,83 @@
 {
-  "hijabs": [],
-  "tops": [
-    {"id": "1", "name": "White Oxford shirt", "colour": "white", "occasions": ["work", "dinner", "event"], "seasons": ["spring", "summer", "autumn"]},
-    {"id": "5", "name": "Grey crew-neck sweatshirt", "colour": "grey", "occasions": ["everyday"], "seasons": ["all"]},
-    {"id": "8", "name": "Navy linen shirt", "colour": "navy", "occasions": ["everyday", "work", "dinner"], "seasons": ["spring", "summer"]}
+  "hijabs": [
+    {"id": "hijabs-1", "name": "Beige hijab", "colour": "beige", "occasions": ["everyday"], "seasons": ["all"], "texture": "other"},
+    {"id": "hijabs-2", "name": "Beige jersey hijab", "colour": "beige", "occasions": ["everyday", "work"], "seasons": ["all"], "texture": "jersey"},
+    {"id": "hijabs-3", "name": "Beige jersey headwrap", "colour": "beige", "occasions": ["everyday"], "seasons": ["all"], "texture": "jersey"},
+    {"id": "hijabs-4", "name": "Black jersey hijab", "colour": "black", "occasions": ["everyday", "work"], "seasons": ["all"], "texture": "jersey"},
+    {"id": "hijabs-5", "name": "Brown jersey hijab", "colour": "brown", "occasions": ["everyday", "work"], "seasons": ["all"], "texture": "jersey"},
+    {"id": "hijabs-6", "name": "Burgundy jersey hijab", "colour": "burgundy", "occasions": ["everyday"], "seasons": ["spring", "autumn", "winter"], "texture": "jersey"},
+    {"id": "hijabs-7", "name": "Cream crinkle hijab", "colour": "cream", "occasions": ["everyday", "work"], "seasons": ["spring", "autumn", "winter"], "texture": "crinkle"},
+    {"id": "hijabs-8", "name": "Grey jersey hijab", "colour": "grey", "occasions": ["everyday"], "seasons": ["autumn", "winter"], "texture": "jersey"},
+    {"id": "hijabs-9", "name": "Navy jersey hijab", "colour": "navy", "occasions": ["everyday", "work"], "seasons": ["spring", "autumn", "winter"], "texture": "jersey"},
+    {"id": "hijabs-10", "name": "Dusty pink jersey hijab", "colour": "pink", "occasions": ["everyday"], "seasons": ["spring", "summer", "autumn", "winter"], "texture": "jersey"}
   ],
-  "dresses": [],
+  "tops": [
+    {"id": "tops-1", "name": "Beige linen waistcoat", "colour": "beige", "occasions": ["everyday", "work"], "seasons": ["spring", "summer", "autumn"]},
+    {"id": "tops-2", "name": "Beige fitted top", "colour": "beige", "occasions": ["everyday"], "seasons": ["spring", "autumn", "winter"]},
+    {"id": "tops-3", "name": "Black sheer lace high-neck top", "colour": "black", "occasions": ["everyday", "dinner"], "seasons": ["spring", "autumn"]},
+    {"id": "tops-4", "name": "Black satin cowl-neck top", "colour": "black", "occasions": ["dinner"], "seasons": ["spring", "autumn"]},
+    {"id": "tops-5", "name": "Burgundy ruffle-hem long sleeve top", "colour": "burgundy", "occasions": ["everyday", "dinner"], "seasons": ["autumn", "winter"]},
+    {"id": "tops-6", "name": "Cream cardigan with faux fur trim", "colour": "cream", "occasions": ["everyday", "dinner"], "seasons": ["autumn", "winter"]},
+    {"id": "tops-7", "name": "White satin asymmetric lace-hem top", "colour": "white", "occasions": ["everyday", "dinner"], "seasons": ["spring", "autumn"]},
+    {"id": "tops-8", "name": "Butter yellow fitted long-sleeve top", "colour": "cream", "occasions": ["everyday", "work"], "seasons": ["spring", "autumn"]},
+    {"id": "tops-9", "name": "Red striped ribbed knit top", "colour": "red", "occasions": ["everyday", "work"], "seasons": ["autumn", "winter"]},
+    {"id": "tops-10", "name": "Red zebra-print cropped cardigan", "colour": "red", "occasions": ["everyday", "work"], "seasons": ["autumn", "spring"]},
+    {"id": "tops-11", "name": "Sage knit long-sleeve top", "colour": "sage", "occasions": ["everyday"], "seasons": ["spring", "autumn"]},
+    {"id": "tops-12", "name": "White collared shirt", "colour": "white", "occasions": ["everyday", "work"], "seasons": ["spring", "summer", "autumn"]},
+    {"id": "tops-13", "name": "White fitted top", "colour": "white", "occasions": ["everyday", "work"], "seasons": ["spring", "summer", "autumn"]},
+    {"id": "tops-15", "name": "White corset-style long sleeve shirt", "colour": "white", "occasions": ["everyday", "work", "dinner"], "seasons": ["spring", "summer", "autumn"]},
+    {"id": "tops-16", "name": "White turtleneck top", "colour": "white", "occasions": ["everyday", "work"], "seasons": ["autumn", "winter"]},
+    {"id": "tops-17", "name": "White long-sleeve sweatshirt with blue lips print", "colour": "white", "occasions": ["everyday"], "seasons": ["spring", "autumn", "winter"]},
+    {"id": "tops-18", "name": "White cropped graphic tee", "colour": "white", "occasions": ["everyday"], "seasons": ["spring", "summer"]}
+  ],
+  "dresses": [
+    {"id": "dresses-1", "name": "Brown long-sleeve ruched maxi dress", "colour": "brown", "occasions": ["everyday", "dinner"], "seasons": ["autumn", "winter"]},
+    {"id": "dresses-2", "name": "Brown leopard print ruched maxi dress", "colour": "brown", "occasions": ["dinner", "event"], "seasons": ["spring", "summer", "autumn"]},
+    {"id": "dresses-3", "name": "Burgundy long-sleeve high-neck maxi dress", "colour": "burgundy", "occasions": ["everyday", "dinner"], "seasons": ["autumn", "winter"]},
+    {"id": "dresses-4", "name": "Grey ribbed knit maxi dress", "colour": "grey", "occasions": ["everyday", "dinner"], "seasons": ["autumn", "winter"]}
+  ],
+  "skirts": [
+    {"id": "skirts-1", "name": "Navy jersey maxi skirt", "colour": "navy", "occasions": ["everyday", "work", "dinner"], "seasons": ["spring", "summer", "autumn"]}
+  ],
   "jeans": [
-    {"id": "2", "name": "Dark wash slim jeans", "colour": "dark blue", "occasions": ["everyday", "work", "dinner"], "seasons": ["all"], "fit": "slim"}
+    {"id": "jeans-1", "name": "Black wide-leg jeans", "colour": "black", "occasions": ["everyday"], "seasons": ["spring", "autumn", "winter"]},
+    {"id": "jeans-2", "name": "Washed black wide-leg jeans", "colour": "black", "occasions": ["everyday"], "seasons": ["spring", "autumn", "winter"]},
+    {"id": "jeans-3", "name": "Blue wide-leg jeans with curved seams", "colour": "blue", "occasions": ["everyday"], "seasons": ["spring", "summer", "autumn"]},
+    {"id": "jeans-4", "name": "Blue wide-leg jeans with frayed seams", "colour": "blue", "occasions": ["everyday"], "seasons": ["all"]},
+    {"id": "jeans-5", "name": "Light wash wide-leg jeans", "colour": "blue", "occasions": ["everyday"], "seasons": ["spring", "summer", "autumn"]},
+    {"id": "jeans-6", "name": "Brown washed wide-leg jeans", "colour": "brown", "occasions": ["everyday"], "seasons": ["spring", "autumn", "winter"]}
   ],
   "trousers": [
-    {"id": "6", "name": "Black tailored trousers", "colour": "black", "occasions": ["work", "dinner", "event"], "seasons": ["all"]}
+    {"id": "trousers-1", "name": "Beige wide-leg trousers", "colour": "beige", "occasions": ["everyday", "work"], "seasons": ["spring", "summer", "autumn"]},
+    {"id": "trousers-2", "name": "Black wide-leg trousers", "colour": "black", "occasions": ["work", "event", "everyday"], "seasons": ["all"]},
+    {"id": "trousers-3", "name": "Black wide-leg trousers", "colour": "black", "occasions": ["everyday", "work", "dinner"], "seasons": ["autumn", "winter"]},
+    {"id": "trousers-4", "name": "Brown wide-leg trousers", "colour": "brown", "occasions": ["work", "dinner"], "seasons": ["autumn", "winter", "spring", "summer"]}
   ],
-  "tracksuits": [],
+  "tracksuits": [
+    {"id": "tracksuits-1", "name": "Butter yellow hooded tracksuit", "colour": "yellow", "occasions": ["everyday", "gym"], "seasons": ["autumn", "winter"]},
+    {"id": "tracksuits-2", "name": "Black piped track tracksuit", "colour": "black", "occasions": ["everyday", "gym"], "seasons": ["spring", "summer", "autumn"]},
+    {"id": "tracksuits-3", "name": "Sage zip hoodie and wide-leg joggers tracksuit", "colour": "sage", "occasions": ["everyday"], "seasons": ["autumn", "winter"]}
+  ],
   "shoes": [
-    {"id": "3", "name": "Black Chelsea boots", "colour": "black", "occasions": ["work", "dinner", "event"], "seasons": ["autumn", "winter", "spring"]},
-    {"id": "7", "name": "White trainers", "colour": "white", "occasions": ["everyday", "work", "dinner"], "seasons": ["spring", "summer", "autumn"]}
+    {"id": "shoes-1", "name": "Beige strappy heeled sandals", "colour": "beige", "occasions": ["dinner", "event"], "seasons": ["spring", "summer"]},
+    {"id": "shoes-2", "name": "Beige slip-on shoes", "colour": "beige", "occasions": ["everyday"], "seasons": ["spring", "summer", "autumn"]},
+    {"id": "shoes-3", "name": "Beige suede platform slippers", "colour": "beige", "occasions": ["everyday"], "seasons": ["autumn", "winter"]},
+    {"id": "shoes-4", "name": "Black chunky Chelsea boots", "colour": "black", "occasions": ["everyday", "work"], "seasons": ["autumn", "winter"]},
+    {"id": "shoes-5", "name": "Black toe-post sandals", "colour": "black", "occasions": ["everyday"], "seasons": ["summer"]},
+    {"id": "shoes-6", "name": "Black open-toe heeled sandals", "colour": "black", "occasions": ["everyday", "dinner", "event"], "seasons": ["spring", "summer"]},
+    {"id": "shoes-7", "name": "Blue strappy sandals", "colour": "blue", "occasions": ["everyday", "dinner", "event"], "seasons": ["spring", "summer"]},
+    {"id": "shoes-8", "name": "Brown and cream suede trainers", "colour": "brown", "occasions": ["everyday"], "seasons": ["spring", "summer", "autumn"]},
+    {"id": "shoes-9", "name": "Tan strappy sandals", "colour": "brown", "occasions": ["everyday", "dinner"], "seasons": ["spring", "summer"]},
+    {"id": "shoes-10", "name": "Burgundy and white low-top sneakers", "colour": "burgundy", "occasions": ["everyday"], "seasons": ["all"]},
+    {"id": "shoes-11", "name": "Black and white sneakers", "colour": "multicoloured", "occasions": ["everyday", "gym"], "seasons": ["all"]},
+    {"id": "shoes-12", "name": "White and grey low-top trainers", "colour": "white", "occasions": ["everyday", "gym"], "seasons": ["all"]}
   ],
   "coats": [
-    {"id": "4", "name": "Camel wool coat", "colour": "camel", "occasions": ["work", "dinner", "event"], "seasons": ["autumn", "winter"]}
+    {"id": "coats-1", "name": "Khaki lace-up corset jacket", "colour": "beige", "occasions": ["everyday", "work", "dinner"], "seasons": ["spring", "autumn"]},
+    {"id": "coats-2", "name": "Black tailored blazer", "colour": "black", "occasions": ["work", "event"], "seasons": ["spring", "autumn"]},
+    {"id": "coats-3", "name": "Black zip-front denim jacket", "colour": "black", "occasions": ["everyday"], "seasons": ["spring", "autumn"]},
+    {"id": "coats-4", "name": "Black faux fur jacket", "colour": "black", "occasions": ["everyday", "dinner", "event"], "seasons": ["autumn", "winter"]},
+    {"id": "coats-5", "name": "Brown double-breasted blazer", "colour": "brown", "occasions": ["work", "dinner"], "seasons": ["autumn", "winter", "spring"]},
+    {"id": "coats-6", "name": "Brown faux fur jacket", "colour": "brown", "occasions": ["everyday", "dinner"], "seasons": ["autumn", "winter"]}
   ]
 }

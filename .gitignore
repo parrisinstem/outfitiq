@@ -9,8 +9,8 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Personal photos stay on your own machine
-data/photos/
+# Personal photos stay on your own machine, in any stage folder
+**/data/photos/
 
 # Left over from the old web app
 .next/
