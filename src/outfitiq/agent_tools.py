@@ -11,7 +11,14 @@ import requests
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from outfitiq.config import WEEK_PLAN_FILE
-from outfitiq.outfit import can_dress, closest_matches, gaps, not_rainproof, suitable_items
+from outfitiq.outfit import (
+    can_dress,
+    closest_matches,
+    gaps,
+    needs_umbrella,
+    not_rainproof,
+    suitable_items,
+)
 from outfitiq.plan import WeekPlan, problems_with_week
 from outfitiq.stylist import describe_items
 from outfitiq.wardrobe import Occasion, Wardrobe
@@ -109,6 +116,8 @@ class StylistTools:
             f"Rain is likely and nothing in {section} is marked as fine in the rain. Say so."
             for section in not_rainproof(suitable, weather)
         ]
+        if needs_umbrella(suitable, weather):
+            notes.append("Suggest taking an umbrella.")
         return "\n".join([weather.describe(), describe_items(suitable, with_ids=True), *notes])
 
     def search_wardrobe(self, search: SearchWardrobe) -> str:

@@ -12,9 +12,9 @@ from outfitiq.outfit import (
     choose_outfit,
     closest_matches,
     gaps,
+    needs_umbrella,
     not_rainproof,
     problems_with,
-    season_of,
     suitable_items,
 )
 from outfitiq.wardrobe import Wardrobe
@@ -46,11 +46,40 @@ def ids(suitable):
 
 
 @pytest.mark.parametrize(
-    ("month", "season"),
-    [(12, "winter"), (2, "winter"), (3, "spring"), (6, "summer"), (9, "autumn"), (11, "autumn")],
+    ("high", "seasons"),
+    [
+        (-3, {"winter"}),
+        (9.9, {"winter"}),
+        (10, {"spring", "autumn"}),
+        (17.9, {"spring", "autumn"}),
+        (18, {"summer"}),
+        (35, {"summer"}),
+    ],
 )
-def test_seasons(month, season):
-    assert season_of(dt.date(2027, month, 1)) == season
+def test_the_season_comes_from_the_temperature(high, seasons):
+    assert weather(high=high).seasons == seasons
+
+
+def test_a_hot_december_gets_summer_clothes():
+    sydney = weather(high=24, rain=5, date=dt.date(2026, 12, 31))
+    assert "t-summer" in ids(suitable_items(WARDROBE, "work", sydney))
+
+
+def test_warm_rain_only_brings_out_waterproof_coats():
+    fur, mac = item("fur"), item("mac", waterproof=True)
+    wet, dry = weather(high=24), weather(high=24, rain=5)
+    assert ids(suitable_items(Wardrobe(coats=[fur, mac]), "work", wet)) == {"mac"}
+    assert ids(suitable_items(Wardrobe(coats=[fur, mac]), "work", dry)) == set()
+    assert gaps(suitable_items(Wardrobe(coats=[fur]), "work", wet), wet) == ["hijabs", "shoes"]
+
+
+def test_an_umbrella_is_suggested_when_no_coat_keeps_the_rain_off():
+    fur, mac = Wardrobe(coats=[item("fur")]), Wardrobe(coats=[item("mac", waterproof=True)])
+    for wet in (weather(high=8), weather(high=24)):
+        assert needs_umbrella(suitable_items(fur, "work", wet), wet)
+        assert not needs_umbrella(suitable_items(mac, "work", wet), wet)
+    dry = weather(rain=5)
+    assert not needs_umbrella(suitable_items(fur, "work", dry), dry)
 
 
 def test_the_filter_uses_occasion_season_and_rain():
@@ -156,7 +185,7 @@ def test_it_gives_up_after_two_bad_picks():
 
 def test_the_forecast_is_read_correctly(monkeypatch):
     replies = {
-        weather_module.CITY_URL: {"results": [{"name": "London", "latitude": 51.5, "longitude": -0.1}]},
+        weather_module.CITY_URL: {"results": [{"name": "London", "country": "United Kingdom", "latitude": 51.5, "longitude": -0.1}]},
         weather_module.FORECAST_URL: {
             "daily": {
                 "time": ["2027-01-04"],
@@ -168,8 +197,8 @@ def test_the_forecast_is_read_correctly(monkeypatch):
     }
     monkeypatch.setattr(weather_module, "_get", lambda url, params: replies[url])
     found = get_weather("London")
-    assert found.describe() == "London, Monday 04 January: feels like 2 to 7°C, 0% chance of rain"
-    assert found.needs_coat
+    assert found.describe() == "London, United Kingdom, Monday 04 January: feels like 2 to 7°C, 0% chance of rain"
+    assert found.is_cold
 
 
 def test_the_free_limit_is_explained(monkeypatch):

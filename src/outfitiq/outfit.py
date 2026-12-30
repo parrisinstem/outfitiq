@@ -4,8 +4,6 @@ Code decides which clothes are suitable. Claude picks a combination from them.
 Code then checks the pick, so a rule never depends on Claude remembering it.
 """
 
-import datetime as dt
-
 import anthropic
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -45,22 +43,18 @@ class Outfit(BaseModel):
 Suitable = dict[str, list[Item]]
 
 
-def season_of(date: dt.date) -> str:
-    """The season in the UK, by month."""
-    return ["winter", "spring", "summer", "autumn"][date.month % 12 // 3]
-
-
 def suitable_items(wardrobe: Wardrobe, occasion: str, weather: Weather) -> Suitable:
     """Keep only what fits the occasion, the season and the weather."""
-    season = season_of(weather.date)
+    seasons = weather.seasons | {"all"}
     suitable = {}
     for section, items in wardrobe.sections().items():
-        if section == "coats" and not weather.needs_coat:
-            continue
+        if section == "coats" and not weather.is_cold:
+            # Too warm for a coat, unless it is there to keep the rain off.
+            items = [coat for coat in items if weather.is_wet and coat.waterproof]
         wearable = [
             item
             for item in items
-            if (season in item.seasons or "all" in item.seasons)
+            if seasons & set(item.seasons)
             and not (weather.is_wet and getattr(item, "suits_rain", None) is False)
         ]
         kept = [item for item in wearable if occasion in item.occasions]
@@ -91,7 +85,7 @@ def can_dress(suitable: Suitable) -> bool:
 
 def gaps(suitable: Suitable, weather: Weather) -> list[str]:
     """Sections that would finish the outfit but have nothing suitable."""
-    wanted = ["hijabs", "shoes"] + (["coats"] if weather.needs_coat else [])
+    wanted = ["hijabs", "shoes"] + (["coats"] if weather.is_cold else [])
     return [section for section in wanted if section not in suitable]
 
 
@@ -105,6 +99,11 @@ def not_rainproof(suitable: Suitable, weather: Weather) -> list[str]:
         for section, name in detail.items()
         if section in suitable and not any(getattr(item, name) for item in suitable[section])
     ]
+
+
+def needs_umbrella(suitable: Suitable, weather: Weather) -> bool:
+    """On a wet day, yes, unless there is a waterproof coat to wear."""
+    return weather.is_wet and not any(coat.waterproof for coat in suitable.get("coats", []))
 
 
 def problems_with(outfit: Outfit, suitable: Suitable) -> list[str]:

@@ -16,6 +16,7 @@ from outfitiq.outfit import (
     choose_outfit,
     closest_matches,
     gaps,
+    needs_umbrella,
     not_rainproof,
     suitable_items,
 )
@@ -62,3 +63,5 @@ for section in gaps(suitable, weather):
     print(f"\nNothing in {section} suits today, so you'll need to add your own.")
 for section in not_rainproof(suitable, weather):
     print(f"\nRain is likely, and nothing in {section} is marked as fine in the rain.")
+if needs_umbrella(suitable, weather):
+    print("\nTake an umbrella.")
