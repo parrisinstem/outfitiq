@@ -40,12 +40,21 @@ If you use the [ant command line tool](https://platform.claude.com/docs/en/cli-s
 
 Run the tests with `uv run pytest`. They need no key and cost nothing.
 
+### Try it with made-up clothes
+
+`data/test/wardrobe.json` holds invented items covering every occasion, temperature and rain. Put the setting in front of any command to use it. The real wardrobe and week plan are left alone.
+
+```bash
+OUTFITIQ_DATA=data/test uv run python 03-tools/daily_outfit.py dinner
+```
+
 ## How the code is organised
 
 ```
 src/outfitiq/       Shared code: settings, Claude client, wardrobe, stylist, photo tagging, scoring, weather, daily outfit
 01-llm-basics/ …    One folder per stage: scripts to run, and a README
 data/wardrobe.json  The clothes
+data/test/          Made-up clothes for testing
 tests/              Checks that run without calling Claude
 ```
 
