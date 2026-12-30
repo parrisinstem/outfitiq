@@ -1,4 +1,4 @@
-"""Today's weather from Open-Meteo, which is free for non-commercial use and needs no key."""
+"""The weather forecast from Open-Meteo, which is free for non-commercial use and needs no key."""
 
 import datetime as dt
 
@@ -34,7 +34,12 @@ class Weather(BaseModel):
 
 
 def get_weather(city: str) -> Weather:
-    """Find the city, then ask for today's forecast there."""
+    """Today's weather."""
+    return get_forecast(city, days=1)[0]
+
+
+def get_forecast(city: str, days: int = 7) -> list[Weather]:
+    """Find the city, then ask for the forecast there, starting today."""
     found = _get(CITY_URL, {"name": city, "count": 1}).get("results")
     if not found:
         raise ValueError(f"I can't find a place called {city!r}")
@@ -46,16 +51,19 @@ def get_weather(city: str) -> Weather:
             "longitude": place["longitude"],
             "daily": "apparent_temperature_min,apparent_temperature_max,precipitation_probability_max",
             "timezone": "auto",
-            "forecast_days": 1,
+            "forecast_days": days,
         },
     )["daily"]
-    return Weather(
-        place=place["name"],
-        date=daily["time"][0],
-        feels_like_low=daily["apparent_temperature_min"][0],
-        feels_like_high=daily["apparent_temperature_max"][0],
-        rain_chance=daily["precipitation_probability_max"][0] or 0,
-    )
+    return [
+        Weather(
+            place=place["name"],
+            date=daily["time"][day],
+            feels_like_low=daily["apparent_temperature_min"][day],
+            feels_like_high=daily["apparent_temperature_max"][day],
+            rain_chance=daily["precipitation_probability_max"][day] or 0,
+        )
+        for day in range(len(daily["time"]))
+    ]
 
 
 def _get(url: str, params: dict) -> dict:

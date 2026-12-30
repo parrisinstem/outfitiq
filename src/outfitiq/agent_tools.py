@@ -1,0 +1,146 @@
+"""The four things the agent is able to do.
+
+Each tool has a Pydantic model for its input. The model gives Claude the schema,
+and checks what Claude sends back. Claude can only ask for a tool. This code runs it.
+"""
+
+import datetime as dt
+from pathlib import Path
+
+import requests
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from outfitiq.config import WEEK_PLAN_FILE
+from outfitiq.outfit import can_dress, closest_matches, gaps, suitable_items
+from outfitiq.plan import WeekPlan, problems_with_week
+from outfitiq.stylist import describe_items
+from outfitiq.wardrobe import Occasion, Wardrobe
+from outfitiq.weather import Weather, get_forecast
+
+
+class ToolInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class GetForecast(ToolInput):
+    """Get the weather at home for the next seven days, starting today. \
+Call this before get_clothes_for_day."""
+
+
+class GetClothesForDay(ToolInput):
+    """Get the clothes that suit one day, already filtered by occasion, season and that \
+day's weather. Call it once for each day you are dressing. You can ask for several days at once."""
+
+    date: dt.date = Field(description="A date from the forecast, as YYYY-MM-DD")
+    occasion: Occasion
+
+
+class SearchWardrobe(ToolInput):
+    """Search the whole wardrobe for a word, whatever the weather. Use it for questions \
+about what the person owns, not for choosing an outfit."""
+
+    word: str = Field(description="One word, such as a colour, a texture or a type of clothing")
+
+
+class SaveWeekPlan(WeekPlan):
+    """Check a plan and save it, replacing the last one. If it breaks a rule, nothing is \
+saved and you are told what to fix. Leave out any day that has no full outfit."""
+
+
+class StylistTools:
+    """Runs the tools, and remembers what they found so far in this chat."""
+
+    def __init__(self, wardrobe: Wardrobe, city: str, plan_file: Path = WEEK_PLAN_FILE):
+        self.wardrobe = wardrobe
+        self.city = city
+        self.plan_file = plan_file
+        self.forecast: dict[dt.date, Weather] = {}
+        self.tools = {
+            "get_forecast": (GetForecast, self.get_forecast),
+            "get_clothes_for_day": (GetClothesForDay, self.get_clothes_for_day),
+            "search_wardrobe": (SearchWardrobe, self.search_wardrobe),
+            "save_week_plan": (SaveWeekPlan, self.save_week_plan),
+        }
+
+    def definitions(self) -> list[dict]:
+        """What Claude is told about each tool: its name, when to use it, and its input."""
+        return [
+            {
+                "name": name,
+                "description": model.__doc__,
+                "input_schema": model.model_json_schema(),
+                "strict": True,
+            }
+            for name, (model, _) in self.tools.items()
+        ]
+
+    def run(self, name: str, tool_input: dict) -> tuple[str, bool]:
+        """Run one tool. Return its answer, and whether it failed.
+
+        A failure goes back to Claude as text, so it can fix the call or explain it.
+        """
+        if name not in self.tools:
+            return f"There is no tool called {name}", True
+        model, function = self.tools[name]
+        try:
+            return function(model.model_validate(tool_input)), False
+        except ValidationError as error:
+            return f"That input isn't valid: {error}", True
+        except ValueError as error:
+            return str(error), True
+        except requests.RequestException:
+            return "The weather service can't be reached", True
+
+    def get_forecast(self, _: GetForecast) -> str:
+        if not self.forecast:
+            self.forecast = {day.date: day for day in get_forecast(self.city)}
+        return "\n".join(f"{day.date}: {day.describe()}" for day in self.forecast.values())
+
+    def get_clothes_for_day(self, day: GetClothesForDay) -> str:
+        weather = self._weather_on(day.date)
+        suitable = suitable_items(self.wardrobe, day.occasion, weather)
+        if not can_dress(suitable):
+            return f"Nothing makes a full {day.occasion} outfit for {day.date}. Tell the person."
+        notes = [
+            f"Nothing in {section} is tagged {day.occasion}. These are the closest."
+            for section in closest_matches(suitable, day.occasion)
+        ] + [f"Nothing in {section} suits this day." for section in gaps(suitable, weather)]
+        return "\n".join([weather.describe(), describe_items(suitable, with_ids=True), *notes])
+
+    def search_wardrobe(self, search: SearchWardrobe) -> str:
+        word = search.word.strip().lower()
+        found = {
+            section: [
+                item for item in items if word in f"{section} {item.model_dump_json()}".lower()
+            ]
+            for section, items in self.wardrobe.sections().items()
+        }
+        found = {section: items for section, items in found.items() if items}
+        return describe_items(found, with_ids=True) if found else f"Nothing matches {word!r}"
+
+    def save_week_plan(self, plan: SaveWeekPlan) -> str:
+        # Work out what suits each day again, so the check doesn't rely on Claude having looked.
+        suitable_for = {
+            day.date: suitable_items(self.wardrobe, day.occasion, self._weather_on(day.date))
+            for day in plan.days
+        }
+        problems = problems_with_week(plan, suitable_for)
+        if problems:
+            raise ValueError("Not saved. Fix these: " + "; ".join(problems))
+        self.plan_file.write_text(plan.model_dump_json(indent=2) + "\n", encoding="utf-8")
+        return "Saved:\n" + self.describe_plan(plan)
+
+    def describe_plan(self, plan: WeekPlan) -> str:
+        names = {item.id: item.name for item in self.wardrobe.all_items()}
+        return "\n".join(
+            f"{day.date:%A %d %B} ({day.occasion}): "
+            + ", ".join(names[item_id] for item_id in day.item_ids)
+            for day in plan.days
+        )
+
+    def _weather_on(self, date: dt.date) -> Weather:
+        if not self.forecast:
+            raise ValueError("Call get_forecast first")
+        if date not in self.forecast:
+            raise ValueError(f"There is no forecast for {date}, only for the next seven days")
+        return self.forecast[date]
