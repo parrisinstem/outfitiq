@@ -19,7 +19,7 @@ from outfitiq.outfit import (
     not_rainproof,
     suitable_items,
 )
-from outfitiq.plan import WeekPlan, problems_with_week
+from outfitiq.plan import Slot, WeekPlan, problems_with_week
 from outfitiq.stylist import describe_items
 from outfitiq.wardrobe import Occasion, Wardrobe
 from outfitiq.weather import Weather, get_forecast
@@ -36,7 +36,8 @@ Call this before get_clothes_for_day."""
 
 class GetClothesForDay(ToolInput):
     """Get the clothes that suit one day, already filtered by occasion, season and that \
-day's weather. Call it once for each day you are dressing. You can ask for several days at once."""
+day's weather. Call it once for each outfit: a day with work and then the gym needs two calls. \
+You can make several calls at once."""
 
     date: dt.date = Field(description="A date from the forecast, as YYYY-MM-DD")
     occasion: Occasion
@@ -51,7 +52,8 @@ about what the person owns, not for choosing an outfit."""
 
 class SaveWeekPlan(WeekPlan):
     """Check a plan and save it, replacing the last one. If it breaks a rule, nothing is \
-saved and you are told what to fix. Leave out any day that has no full outfit."""
+saved and you are told what to fix. A day can have several outfits, one per occasion. Leave \
+out any that can't be made."""
 
 
 class StylistTools:
@@ -62,6 +64,7 @@ class StylistTools:
         self.city = city
         self.plan_file = plan_file
         self.forecast: dict[dt.date, Weather] = {}
+        self.looked_up: set[Slot] = set()
         self.tools = {
             "get_forecast": (GetForecast, self.get_forecast),
             "get_clothes_for_day": (GetClothesForDay, self.get_clothes_for_day),
@@ -105,6 +108,7 @@ class StylistTools:
 
     def get_clothes_for_day(self, day: GetClothesForDay) -> str:
         weather = self._weather_on(day.date)
+        self.looked_up.add((day.date, day.occasion))
         suitable = suitable_items(self.wardrobe, day.occasion, weather)
         if not can_dress(suitable):
             return f"Nothing makes a full {day.occasion} outfit for {day.date}. Tell the person."
@@ -134,14 +138,21 @@ class StylistTools:
     def save_week_plan(self, plan: SaveWeekPlan) -> str:
         # Work out what suits each day again, so the check doesn't rely on Claude having looked.
         suitable_for = {
-            day.date: suitable_items(self.wardrobe, day.occasion, self._weather_on(day.date))
+            (day.date, day.occasion): suitable_items(self.wardrobe, day.occasion, self._weather_on(day.date))
             for day in plan.days
         }
         problems = problems_with_week(plan, suitable_for)
         if problems:
             raise ValueError("Not saved. Fix these: " + "; ".join(problems))
         self.plan_file.write_text(plan.model_dump_json(indent=2) + "\n", encoding="utf-8")
-        return "Saved:\n" + self.describe_plan(plan)
+        answer = "Saved:\n" + self.describe_plan(plan)
+        # Code spots what was left out, so it doesn't rely on Claude noticing.
+        missing = sorted(self.looked_up - {(day.date, day.occasion) for day in plan.days})
+        if missing:
+            answer += "\nYou looked these up but they are not in the plan: "
+            answer += ", ".join(f"{date:%A %d %B} ({occasion})" for date, occasion in missing)
+            answer += ". If the person asked for them, say they are missing and why."
+        return answer
 
     def describe_plan(self, plan: WeekPlan) -> str:
         names = {item.id: item.name for item in self.wardrobe.all_items()}
