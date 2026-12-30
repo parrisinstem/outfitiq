@@ -1,0 +1,69 @@
+{
+  "hijabs": [
+    {"id": "test-hijabs-1", "name": "Black jersey hijab", "colour": "black", "occasions": ["everyday", "work", "dinner", "gym"], "seasons": ["all"], "texture": "jersey"},
+    {"id": "test-hijabs-2", "name": "Navy chiffon hijab", "colour": "navy", "occasions": ["work", "dinner", "event"], "seasons": ["all"], "texture": "chiffon"},
+    {"id": "test-hijabs-3", "name": "Champagne satin hijab", "colour": "cream", "occasions": ["dinner", "event"], "seasons": ["all"], "texture": "satin"},
+    {"id": "test-hijabs-4", "name": "Sage crinkle hijab", "colour": "sage", "occasions": ["everyday", "work"], "seasons": ["spring", "summer"], "texture": "crinkle"},
+    {"id": "test-hijabs-5", "name": "Grey cotton hijab", "colour": "grey", "occasions": ["everyday", "work"], "seasons": ["all"], "texture": "cotton"},
+    {"id": "test-hijabs-6", "name": "Black sports hijab", "colour": "black", "occasions": ["gym"], "seasons": ["all"], "texture": "other"},
+    {"id": "test-hijabs-7", "name": "Dusty rose chiffon hijab", "colour": "pink", "occasions": ["everyday", "dinner", "event"], "seasons": ["spring", "summer", "autumn"], "texture": "chiffon"}
+  ],
+  "tops": [
+    {"id": "test-tops-1", "name": "Cream cable-knit jumper", "colour": "cream", "occasions": ["everyday", "work"], "seasons": ["winter", "autumn"], "sleeves": "long"},
+    {"id": "test-tops-2", "name": "Charcoal merino roll-neck", "colour": "grey", "occasions": ["work", "dinner"], "seasons": ["winter"], "sleeves": "long"},
+    {"id": "test-tops-3", "name": "Light blue cotton shirt", "colour": "blue", "occasions": ["everyday", "work"], "seasons": ["all"], "sleeves": "long"},
+    {"id": "test-tops-4", "name": "White linen shirt", "colour": "white", "occasions": ["everyday", "work"], "seasons": ["summer"], "sleeves": "long"},
+    {"id": "test-tops-5", "name": "Emerald satin blouse", "colour": "green", "occasions": ["work", "dinner", "event"], "seasons": ["all"], "sleeves": "long"},
+    {"id": "test-tops-6", "name": "Black sequin long-sleeve top", "colour": "black", "occasions": ["dinner", "event"], "seasons": ["all"], "sleeves": "long"},
+    {"id": "test-tops-7", "name": "Breton striped top", "colour": "navy", "occasions": ["everyday"], "seasons": ["spring", "summer", "autumn"], "sleeves": "long"},
+    {"id": "test-tops-8", "name": "Camel cardigan", "colour": "camel", "occasions": ["everyday", "work"], "seasons": ["winter", "spring", "autumn"], "sleeves": "long"},
+    {"id": "test-tops-9", "name": "Black long-sleeve training top", "colour": "black", "occasions": ["gym"], "seasons": ["all"], "sleeves": "long"},
+    {"id": "test-tops-10", "name": "Lilac loose gym T-shirt", "colour": "purple", "occasions": ["gym"], "seasons": ["summer"], "sleeves": "short"}
+  ],
+  "dresses": [
+    {"id": "test-dresses-1", "name": "Navy velvet maxi dress", "colour": "navy", "occasions": ["dinner", "event"], "seasons": ["winter", "autumn"], "length": "maxi", "sleeves": "long"},
+    {"id": "test-dresses-2", "name": "Terracotta linen maxi dress", "colour": "orange", "occasions": ["everyday", "dinner"], "seasons": ["summer"], "length": "maxi", "sleeves": "long"},
+    {"id": "test-dresses-3", "name": "Black tailored midi dress", "colour": "black", "occasions": ["work", "dinner"], "seasons": ["all"], "length": "midi", "sleeves": "long"},
+    {"id": "test-dresses-4", "name": "Blush embellished abaya", "colour": "pink", "occasions": ["event"], "seasons": ["all"], "length": "maxi", "sleeves": "long"},
+    {"id": "test-dresses-5", "name": "Green floral maxi dress", "colour": "green", "occasions": ["everyday", "dinner"], "seasons": ["spring", "summer", "autumn"], "length": "maxi", "sleeves": "long"}
+  ],
+  "skirts": [
+    {"id": "test-skirts-1", "name": "Black pleated maxi skirt", "colour": "black", "occasions": ["work", "dinner", "event"], "seasons": ["all"], "length": "maxi"},
+    {"id": "test-skirts-2", "name": "Camel wool maxi skirt", "colour": "camel", "occasions": ["everyday", "work"], "seasons": ["winter", "autumn"], "length": "maxi"},
+    {"id": "test-skirts-3", "name": "Champagne satin maxi skirt", "colour": "cream", "occasions": ["dinner", "event"], "seasons": ["all"], "length": "maxi"},
+    {"id": "test-skirts-4", "name": "White cotton tiered skirt", "colour": "white", "occasions": ["everyday"], "seasons": ["summer"], "length": "maxi"}
+  ],
+  "jeans": [
+    {"id": "test-jeans-1", "name": "Mid-blue straight jeans", "colour": "blue", "occasions": ["everyday"], "seasons": ["all"], "fit": "straight"},
+    {"id": "test-jeans-2", "name": "Black wide-leg jeans", "colour": "black", "occasions": ["everyday", "dinner"], "seasons": ["all"], "fit": "wide"},
+    {"id": "test-jeans-3", "name": "Ecru wide-leg jeans", "colour": "cream", "occasions": ["everyday"], "seasons": ["spring", "summer"], "fit": "wide"}
+  ],
+  "trousers": [
+    {"id": "test-trousers-1", "name": "Grey wool tailored trousers", "colour": "grey", "occasions": ["work"], "seasons": ["winter", "autumn"], "fit": "tailored"},
+    {"id": "test-trousers-2", "name": "Black wide-leg trousers", "colour": "black", "occasions": ["work", "dinner", "event"], "seasons": ["all"], "fit": "wide"},
+    {"id": "test-trousers-3", "name": "Beige linen trousers", "colour": "beige", "occasions": ["everyday", "work"], "seasons": ["summer"], "fit": "wide"},
+    {"id": "test-trousers-4", "name": "Black loose joggers", "colour": "black", "occasions": ["everyday", "gym"], "seasons": ["all"], "fit": "loose"}
+  ],
+  "tracksuits": [
+    {"id": "test-tracksuits-1", "name": "Grey fleece tracksuit", "colour": "grey", "occasions": ["everyday", "gym"], "seasons": ["winter", "autumn"], "full_set": true},
+    {"id": "test-tracksuits-2", "name": "Navy lightweight tracksuit", "colour": "navy", "occasions": ["everyday", "gym"], "seasons": ["spring", "summer", "autumn"], "full_set": true}
+  ],
+  "shoes": [
+    {"id": "test-shoes-1", "name": "Black leather waterproof ankle boots", "colour": "black", "occasions": ["everyday", "work", "dinner"], "seasons": ["winter", "spring", "autumn"], "suits_rain": true},
+    {"id": "test-shoes-2", "name": "White canvas trainers", "colour": "white", "occasions": ["everyday"], "seasons": ["spring", "summer"], "suits_rain": false},
+    {"id": "test-shoes-3", "name": "Black loafers", "colour": "black", "occasions": ["everyday", "work"], "seasons": ["spring", "summer", "autumn"], "suits_rain": false},
+    {"id": "test-shoes-4", "name": "Black patent court shoes", "colour": "black", "occasions": ["work", "dinner", "event"], "seasons": ["all"], "suits_rain": true},
+    {"id": "test-shoes-5", "name": "Gold heeled sandals", "colour": "multicoloured", "occasions": ["dinner", "event"], "seasons": ["summer"], "suits_rain": false},
+    {"id": "test-shoes-6", "name": "Grey waterproof running shoes", "colour": "grey", "occasions": ["everyday", "gym"], "seasons": ["all"], "suits_rain": true},
+    {"id": "test-shoes-7", "name": "White gym trainers", "colour": "white", "occasions": ["gym"], "seasons": ["all"], "suits_rain": false},
+    {"id": "test-shoes-8", "name": "Tan suede boots", "colour": "camel", "occasions": ["everyday", "dinner"], "seasons": ["winter", "autumn"], "suits_rain": false}
+  ],
+  "coats": [
+    {"id": "test-coats-1", "name": "Navy long waterproof parka", "colour": "navy", "occasions": ["everyday", "gym"], "seasons": ["winter"], "waterproof": true},
+    {"id": "test-coats-2", "name": "Black smart waterproof coat", "colour": "black", "occasions": ["work", "dinner", "event"], "seasons": ["winter", "spring", "autumn"], "waterproof": true},
+    {"id": "test-coats-3", "name": "Camel wool coat", "colour": "camel", "occasions": ["everyday", "work", "dinner", "event"], "seasons": ["winter", "autumn"], "waterproof": false},
+    {"id": "test-coats-4", "name": "Beige showerproof trench", "colour": "beige", "occasions": ["everyday", "work", "dinner", "event"], "seasons": ["spring", "summer", "autumn"], "waterproof": true},
+    {"id": "test-coats-5", "name": "Green packable rain jacket", "colour": "green", "occasions": ["everyday", "gym"], "seasons": ["spring", "summer", "autumn"], "waterproof": true},
+    {"id": "test-coats-6", "name": "Grey quilted jacket", "colour": "grey", "occasions": ["everyday", "gym"], "seasons": ["winter", "spring", "autumn"], "waterproof": false}
+  ]
+}

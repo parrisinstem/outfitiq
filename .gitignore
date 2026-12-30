@@ -19,4 +19,4 @@ node_modules/
 .DS_Store
 
 # The week plan shows where you'll be and when.
-data/week_plan.json
+**/week_plan.json
