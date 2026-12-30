@@ -25,12 +25,23 @@ The steps never change and Claude never decides what happens next. That makes th
 
 The weather and the wardrobe are needed every single time, so there is nothing for Claude to decide. Calling them from code is quicker, costs less and always happens. In stage 04, where the right next step depends on the conversation, the same functions become tools that Claude can call.
 
+## Trying other cities
+
+Put the city in front of the command. It applies to that run only, and `.env` stays the same.
+
+```bash
+OUTFITIQ_CITY="Tokyo" uv run python 03-tools/daily_outfit.py everyday
+```
+
 ## The rules
 
 | Rule | Value | Where |
 |---|---|---|
 | Wet day | 50% chance of rain or more | `weather.py` |
-| Coat needed | Wet, or the warmest point feels below 14°C | `weather.py` |
+| Season | From the warmest point: below 10°C is winter, 10 to 17°C is spring and autumn, 18°C and over is summer | `weather.py` |
+| Coat needed | The warmest point feels below 14°C | `weather.py` |
+| Warm rain | Offers a coat only if it is marked `"waterproof": true` | `outfit.py` |
+| Umbrella | Suggested on a wet day when no suitable coat is waterproof | `outfit.py` |
 | Shoes on a wet day | Skips any marked `"suits_rain": false` | `outfit.py` |
 | Coat on a wet day | One marked `"waterproof": true` comes first, whatever the occasion. If there is none, it says so. | `outfit.py` |
 | Full outfit | Top and bottoms, or a dress or tracksuit, plus a hijab, shoes and any coat needed. One extra top can be layered. | `outfit.py` |
@@ -44,9 +55,11 @@ The first version was written before the wardrobe held real clothes. It didn't k
 
 The first real run, on a cold day with a 96% chance of rain, chose a blazer as the coat. It was the only winter coat tagged for work, and the code never looked at whether a coat was waterproof. The answer also said the boots would keep the rain out, which nothing in the wardrobe says. Now waterproof coats come first on wet days, the script says when there isn't one, and Claude is told not to claim it.
 
+Trying it in Sydney showed that seasons taken from the month are only right in the UK. At 24°C in December it chose winter clothes, plus a faux fur jacket because of the rain. Now the season comes from the temperature, and warm rain only brings out waterproof coats.
+
 ## Limits
 
 - **No memory:** it can suggest the same outfit two days running. Planning the week comes in stage 04.
 - **Weather allowance:** the free service limits requests per network address. A shared cloud server can run out because of other people's use.
-- **UK seasons:** the season comes from the month.
-- **The rules are starting points:** 14°C and 50% are sensible guesses, so change them if they don't suit you.
+- **City names:** it takes the first match, so check the country it prints.
+- **The rules are starting points:** the temperatures and the 50% are sensible guesses, so change them if they don't suit you.

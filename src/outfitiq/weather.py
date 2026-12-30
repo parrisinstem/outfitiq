@@ -5,6 +5,8 @@ import datetime as dt
 import requests
 from pydantic import BaseModel
 
+from outfitiq.wardrobe import Season
+
 CITY_URL = "https://geocoding-api.open-meteo.com/v1/search"
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 TIMEOUT = 10  # seconds
@@ -22,9 +24,18 @@ class Weather(BaseModel):
         return self.rain_chance >= 50
 
     @property
-    def needs_coat(self) -> bool:
-        """Go by the warmest point: the coldest is usually in the middle of the night."""
-        return self.is_wet or self.feels_like_high < 14
+    def is_cold(self) -> bool:
+        """Cold enough for a coat. Go by the warmest point: the coldest is usually at night."""
+        return self.feels_like_high < 14
+
+    @property
+    def seasons(self) -> set[Season]:
+        """Which clothes suit the temperature. The month won't do: December is summer in Sydney."""
+        if self.feels_like_high < 10:
+            return {"winter"}
+        if self.feels_like_high < 18:
+            return {"spring", "autumn"}
+        return {"summer"}
 
     def describe(self) -> str:
         return (
@@ -56,7 +67,7 @@ def get_forecast(city: str, days: int = 7) -> list[Weather]:
     )["daily"]
     return [
         Weather(
-            place=place["name"],
+            place=", ".join(filter(None, [place["name"], place.get("country")])),
             date=daily["time"][day],
             feels_like_low=daily["apparent_temperature_min"][day],
             feels_like_high=daily["apparent_temperature_max"][day],
