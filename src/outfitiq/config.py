@@ -1,11 +1,16 @@
 """Settings shared by every stage, kept in one place."""
 
+import os
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ENV_FILE = PROJECT_ROOT / ".env"
-WARDROBE_FILE = PROJECT_ROOT / "data" / "wardrobe.json"
-WEEK_PLAN_FILE = PROJECT_ROOT / "data" / "week_plan.json"
+
+# Set OUTFITIQ_DATA=data/test in front of a command to use made-up clothes. It is read
+# before .env is loaded, so it can't be left switched on there by accident.
+DATA_DIR = PROJECT_ROOT / os.environ.get("OUTFITIQ_DATA", "data")
+WARDROBE_FILE = DATA_DIR / "wardrobe.json"
+WEEK_PLAN_FILE = DATA_DIR / "week_plan.json"
 
 # Changing the model here changes it everywhere.
 MODEL = "claude-haiku-5-5"

@@ -16,6 +16,7 @@ An AI stylist built on the Claude API: it knows my wardrobe, checks the weather 
 - 04-agent/: stylist chat and weekly planner, max 10 steps
 - 05-mcp-server/: wardrobe MCP server
 - data/wardrobe.json: my clothes, one section per type
+- data/test/wardrobe.json: made-up clothes. Use with OUTFITIQ_DATA=data/test.
 - tests/: must run without an API key
 - Each stage folder has a README: what it does, how to run it, what went wrong.
 
