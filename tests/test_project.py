@@ -27,7 +27,7 @@ def test_reply_text_says_why_when_there_is_no_text():
         reply_text(message)
 
 
-@pytest.mark.parametrize("path", [".env", ".env.local", "data/photos/coat.jpg", "02-prompting/data/photos/coat.jpg"])
+@pytest.mark.parametrize("path", [".env", ".env.local", "data/week_plan.json", "data/photos/coat.jpg", "02-prompting/data/photos/coat.jpg"])
 def test_private_files_are_ignored_by_git(path):
     result = subprocess.run(["git", "check-ignore", "-q", path], cwd=PROJECT_ROOT)
     assert result.returncode == 0

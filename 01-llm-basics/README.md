@@ -51,7 +51,7 @@ If something is missing or misspelt, the chat stops at the start and names the p
 
 ## Limits
 
-- **Nothing enforces the rules yet:** the instructions tell Iris to suggest only your clothes, but the code does not check the answer. Stage 03 adds that check.
+- **Nothing enforces the rules yet:** the instructions tell Iris to suggest only your clothes, but the code does not check the answer. The daily outfit in stage 03 does.
 - **The whole wardrobe goes with every message:** that is fine for a short list. Searching it comes with stage 04.
 - **Iris doesn't know the weather or the date:** say so in your question for now.
 

@@ -1,6 +1,6 @@
 """The stylist's instructions, with the wardrobe written into them."""
 
-from outfitiq.wardrobe import Wardrobe
+from outfitiq.wardrobe import Item, Wardrobe
 
 INSTRUCTIONS = """\
 You are Iris, a warm and practical personal stylist. You are British in tone, \
@@ -17,10 +17,10 @@ A dress or a tracksuit can replace the top and bottoms. Add a coat when it is co
 """
 
 
-def describe_wardrobe(wardrobe: Wardrobe) -> str:
-    """Turn the wardrobe into plain text, one line per item."""
+def describe_items(sections: dict[str, list[Item]], with_ids: bool = False) -> str:
+    """Turn clothes into plain text, one line per item."""
     lines = []
-    for section, items in wardrobe.sections().items():
+    for section, items in sections.items():
         lines.append(f"{section}:")
         if not items:
             lines.append("- (empty)")
@@ -30,9 +30,10 @@ def describe_wardrobe(wardrobe: Wardrobe) -> str:
                 f"{key}: {', '.join(value) if isinstance(value, list) else value}"
                 for key, value in details.items()
             )
-            lines.append(f"- {item.name} ({text})")
+            label = f"[{item.id}] {item.name}" if with_ids else item.name
+            lines.append(f"- {label} ({text})")
     return "\n".join(lines)
 
 
 def build_system_prompt(wardrobe: Wardrobe) -> str:
-    return f"{INSTRUCTIONS}\n\n<wardrobe>\n{describe_wardrobe(wardrobe)}\n</wardrobe>"
+    return f"{INSTRUCTIONS}\n\n<wardrobe>\n{describe_items(wardrobe.sections())}\n</wardrobe>"

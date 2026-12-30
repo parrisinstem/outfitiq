@@ -10,6 +10,7 @@ dependencies = [
     "pillow-heif>=0.21",
     "pydantic>=2.10",
     "python-dotenv>=1.0",
+    "requests>=2.32",
 ]
 
 [dependency-groups]
