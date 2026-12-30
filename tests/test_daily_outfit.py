@@ -10,6 +10,7 @@ from outfitiq.outfit import (
     Outfit,
     can_dress,
     choose_outfit,
+    closest_matches,
     gaps,
     problems_with,
     season_of,
@@ -26,8 +27,9 @@ def item(item_id, **details):
 
 WARDROBE = Wardrobe(
     hijabs=[item("h1", texture="jersey")],
-    tops=[item("t1"), item("t-gym", occasions=["gym"]), item("t-summer", seasons=["summer"])],
+    tops=[item("t1"), item("t2"), item("t-gym", occasions=["gym"]), item("t-summer", seasons=["summer"])],
     dresses=[item("d1")],
+    skirts=[item("k1")],
     trousers=[item("b1")],
     shoes=[item("s1"), item("s-dry", suits_rain=False)],
     coats=[item("c1")],
@@ -51,7 +53,9 @@ def test_seasons(month, season):
 
 
 def test_the_filter_uses_occasion_season_and_rain():
-    assert ids(suitable_items(WARDROBE, "work", weather())) == {"h1", "t1", "d1", "b1", "s1", "c1"}
+    assert ids(suitable_items(WARDROBE, "work", weather())) == {
+        "h1", "t1", "t2", "d1", "k1", "b1", "s1", "c1",
+    }
 
 
 def test_a_warm_dry_day_needs_no_coat():
@@ -63,6 +67,17 @@ def test_a_warm_dry_day_needs_no_coat():
 def test_it_knows_when_there_is_not_enough_to_wear():
     assert can_dress(suitable_items(WARDROBE, "work", weather()))
     assert not can_dress(suitable_items(WARDROBE, "gym", weather()))
+
+
+def test_a_hijab_not_tagged_for_dinner_still_stands_in():
+    wardrobe = Wardrobe(
+        hijabs=[item("h1", texture="jersey"), item("h-summer", texture="jersey", seasons=["summer"])],
+        dresses=[item("d1", occasions=["dinner"])],
+        jeans=[item("j1")],
+    )
+    suitable = suitable_items(wardrobe, "dinner", weather())
+    assert ids(suitable) == {"h1", "d1"}
+    assert closest_matches(suitable, "dinner") == ["hijabs"]
 
 
 def test_missing_sections_are_reported():
@@ -77,6 +92,8 @@ def test_missing_sections_are_reported():
         (["h1", "t1", "b1", "s1", "c1"], None),
         (["h1", "d1", "s1", "c1"], None),
         (["h1", "t1", "b1", "s1", "c1", "ballgown"], "not one of the listed ids"),
+        (["h1", "k1", "t1", "s1", "c1"], None),
+        (["h1", "t1", "t2", "b1", "s1", "c1"], None),
         (["h1", "t1", "s1", "c1"], "one pair of bottoms"),
         (["h1", "t1", "b1", "d1", "s1", "c1"], "one pair of bottoms"),
         (["t1", "b1", "s1", "c1"], "from hijabs"),

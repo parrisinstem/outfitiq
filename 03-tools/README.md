@@ -32,9 +32,14 @@ The weather and the wardrobe are needed every single time, so there is nothing f
 | Wet day | 50% chance of rain or more | `weather.py` |
 | Coat needed | Wet, or the warmest point feels below 14°C | `weather.py` |
 | Shoes on a wet day | Skips any marked `"suits_rain": false` | `outfit.py` |
-| Full outfit | Top and bottoms, or a dress or tracksuit, plus a hijab, shoes and any coat needed | `outfit.py` |
+| Full outfit | Top and bottoms, or a dress or tracksuit, plus a hijab, shoes and any coat needed. One extra top can be layered. | `outfit.py` |
+| Nothing tagged for the occasion | Hijabs, shoes and coats fall back to others that suit the season | `outfit.py` |
 
 If a hijab, shoes or coat is needed but nothing suits, the outfit still appears and says what is missing.
+
+## What went wrong
+
+The first version was written before the wardrobe held real clothes. It didn't know about skirts, and it left out the hijab for dinner, because no hijab was tagged for dinner. The fallback rule came from that.
 
 ## Limits
 

@@ -8,11 +8,12 @@ import pytest
 from PIL import Image
 from pydantic import ValidationError
 
-from outfitiq.evals import Label, load_labels, mistakes, summarise
+from outfitiq.evals import Label, by_photo, load_labels, mistakes, summarise
+from outfitiq.review import ReviewItem, load_review, save_review
 from outfitiq.tagging import (
     DEFAULT_PROMPT,
     LONGEST_SIDE,
-    PhotoTags,
+    ItemTags,
     Section,
     prepare_photo,
     prompt_versions,
@@ -22,7 +23,6 @@ from outfitiq.wardrobe import Wardrobe, add_item, load_wardrobe, save_wardrobe
 
 def tags(**changes):
     details = {
-        "is_clothing": True,
         "section": "hijabs",
         "name": "Sage chiffon hijab",
         "colour": "sage",
@@ -30,7 +30,7 @@ def tags(**changes):
         "occasions": ["work", "dinner"],
         "seasons": ["all"],
     }
-    return PhotoTags(**(details | changes))
+    return ItemTags(**(details | changes))
 
 
 @pytest.mark.parametrize("kind", ["jpg", "heic", "png"])
@@ -80,18 +80,51 @@ def test_a_tagged_item_can_be_added_saved_and_loaded_again(tmp_path):
     assert after.hijabs[-1].texture == "chiffon"
 
 
-def test_scoring_counts_texture_only_for_hijabs():
-    hijab = Label(photo="a.jpg", section="hijabs", colour="sage", texture="satin")
-    coat = Label(photo="b.jpg", section="coats", colour="camel")
-    coat_tags = tags(section="coats", colour="beige", texture=None)
+def test_scoring_matches_items_whatever_their_order():
+    labels = [
+        Label(photo="a.jpg", section="hijabs", colour="sage", texture="satin"),
+        Label(photo="a.jpg", section="tops", colour="red"),
+        Label(photo="a.jpg", section="tops", colour="white"),
+        Label(photo="a.jpg", section="jeans", colour="blue"),
+    ]
+    items = [
+        tags(section="tops", name="White shirt", colour="white", texture=None),
+        tags(section="tops", name="Pink top", colour="pink", texture=None),
+        tags(section="shoes", name="Black boots", colour="black", texture=None),
+        tags(),
+    ]
 
-    assert mistakes(hijab, tags()) == ["texture should be satin, got chiffon"]
-    assert mistakes(coat, coat_tags) == ["colour should be camel, got beige"]
-    assert summarise([(hijab, tags()), (coat, coat_tags)]) == {
-        "section": (2, 2),
-        "colour": (1, 2),
+    assert mistakes(labels, items) == [
+        "Sage chiffon hijab: texture should be satin, got chiffon",
+        "Pink top: colour should be red, got pink",
+        "missed the blue item in jeans",
+        "not in your labels: Black boots (shoes)",
+    ]
+    assert summarise([(labels, items)]) == {
+        "real": (3, 4),
+        "found": (3, 4),
+        "colour": (2, 3),
         "texture": (0, 1),
     }
+
+
+def test_labels_for_one_photo_are_grouped():
+    rows = [("a.jpg", "tops"), ("b.jpg", "coats"), ("a.jpg", "jeans")]
+    labels = [Label(photo=photo, section=section, colour="blue") for photo, section in rows]
+    assert [len(group) for group in by_photo(labels).values()] == [2, 1]
+
+
+def test_a_review_file_survives_saving_and_puts_repeats_together(tmp_path):
+    path = tmp_path / "review.json"
+    jeans = {"section": "jeans", "colour": "blue", "texture": None}
+    items = [
+        ReviewItem(photo="a.jpg", **tags(**jeans).model_dump()),
+        ReviewItem(photo="a.jpg", **tags().model_dump()),
+        ReviewItem(photo="b.jpg", **tags(**jeans).model_dump()),
+    ]
+    save_review(items, path)
+    assert load_review(path) == [items[1], items[0], items[2]]
+    assert "photo" not in items[0].item_details()
 
 
 def test_a_hijab_label_needs_a_texture():

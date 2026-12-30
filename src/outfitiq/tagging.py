@@ -1,4 +1,4 @@
-"""Photo tagging: a photo of one piece of clothing becomes a set of checked details."""
+"""Photo tagging: a photo of an outfit becomes a list of items with checked details."""
 
 import base64
 import io
@@ -17,11 +17,13 @@ from outfitiq.wardrobe import Occasion, Season
 register_heif_opener()
 
 PROMPTS_DIR = PROJECT_ROOT / "02-prompting" / "prompts"
-DEFAULT_PROMPT = "v2"
+DEFAULT_PROMPT = "v4"
 LONGEST_SIDE = 1024  # pixels: enough to see fabric, and small enough to keep calls cheap
 
 # Fixed lists, so two answers can be compared exactly when we score them.
-Section = Literal["hijabs", "tops", "dresses", "jeans", "trousers", "tracksuits", "shoes", "coats"]
+Section = Literal[
+    "hijabs", "tops", "dresses", "skirts", "jeans", "trousers", "tracksuits", "shoes", "coats",
+]
 Colour = Literal[
     "black", "white", "grey", "cream", "beige", "camel", "brown", "red", "burgundy",
     "pink", "orange", "yellow", "green", "sage", "blue", "navy", "purple", "multicoloured",
@@ -29,16 +31,17 @@ Colour = Literal[
 Texture = Literal["chiffon", "jersey", "satin", "cotton", "crinkle", "other"]
 
 
-class PhotoTags(BaseModel):
-    """The exact shape Claude has to answer in."""
+class ItemTags(BaseModel):
+    """One piece of clothing."""
 
     model_config = ConfigDict(extra="forbid")
 
-    is_clothing: bool = Field(description="True if the photo shows one item that fits a section")
     section: Section
     name: str = Field(description="Short everyday name, such as 'Sage chiffon hijab'")
     colour: Colour = Field(description="The main colour of the item")
-    texture: Texture | None = Field(description="Hijabs only. Null for everything else")
+    texture: Texture | None = Field(
+        default=None, description="Hijabs only. Null for everything else"
+    )
     occasions: list[Occasion]
     seasons: list[Season]
 
@@ -48,6 +51,14 @@ class PhotoTags(BaseModel):
         if self.section == "hijabs":
             details["texture"] = self.texture or "other"
         return details
+
+
+class PhotoTags(BaseModel):
+    """The exact shape Claude has to answer in: every item in the photo."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    items: list[ItemTags] = Field(description="Empty if no clothing fits a section")
 
 
 def prompt_versions() -> list[str]:
@@ -94,7 +105,7 @@ def tag_photo(
                             "data": prepare_photo(path),
                         },
                     },
-                    {"type": "text", "text": "Tag this item."},
+                    {"type": "text", "text": "Tag the clothing in this photo."},
                 ],
             }
         ],

@@ -14,8 +14,9 @@ from outfitiq.stylist import describe_items
 from outfitiq.wardrobe import Item, Wardrobe
 from outfitiq.weather import Weather
 
-BOTTOMS = ("jeans", "trousers")
+BOTTOMS = ("skirts", "jeans", "trousers")
 ONE_PIECE = ("dresses", "tracksuits")
+FINISHING = ("hijabs", "shoes", "coats")
 MAX_TRIES = 2
 
 INSTRUCTIONS = """\
@@ -23,8 +24,8 @@ You are Iris, a warm and practical personal stylist, British in tone. Choose one
 outfit for today from the clothes listed.
 
 - Answer with the ids of the items you choose, copied exactly.
-- Cover the body with a top and one pair of jeans or trousers, or with one dress \
-or one tracksuit instead.
+- Cover the body with a top and one skirt, pair of jeans or trousers, or with one \
+dress or one tracksuit instead. You may layer one extra top, such as a cardigan.
 - Choose one item from hijabs, shoes and coats whenever that section is listed.
 - Think about how the colours and textures work together.
 - In the reason, say in two or three sentences why it works today.
@@ -55,16 +56,27 @@ def suitable_items(wardrobe: Wardrobe, occasion: str, weather: Weather) -> Suita
     for section, items in wardrobe.sections().items():
         if section == "coats" and not weather.needs_coat:
             continue
-        kept = [
+        wearable = [
             item
             for item in items
-            if occasion in item.occasions
-            and (season in item.seasons or "all" in item.seasons)
+            if (season in item.seasons or "all" in item.seasons)
             and not (weather.is_wet and getattr(item, "suits_rain", None) is False)
         ]
+        kept = [item for item in wearable if occasion in item.occasions]
+        if not kept and section in FINISHING:
+            kept = wearable  # a hijab not tagged for dinner is better than no hijab
         if kept:
             suitable[section] = kept
     return suitable
+
+
+def closest_matches(suitable: Suitable, occasion: str) -> list[str]:
+    """Sections where nothing was tagged for the occasion, so other items stand in."""
+    return [
+        section
+        for section, items in suitable.items()
+        if not any(occasion in item.occasions for item in items)
+    ]
 
 
 def can_dress(suitable: Suitable) -> bool:
@@ -92,12 +104,13 @@ def problems_with(outfit: Outfit, suitable: Suitable) -> list[str]:
     count = {section: picked.count(section) for section in suitable}
     bottoms = sum(count.get(section, 0) for section in BOTTOMS)
     one_piece = sum(count.get(section, 0) for section in ONE_PIECE)
-    two_parts = count.get("tops", 0) == 1 and bottoms == 1 and one_piece == 0
-    single = count.get("tops", 0) == 0 and bottoms == 0 and one_piece == 1
+    tops = count.get("tops", 0)
+    two_parts = tops in (1, 2) and bottoms == 1 and one_piece == 0
+    single = tops in (0, 1) and bottoms == 0 and one_piece == 1
     if not (two_parts or single):
-        problems.append("it needs one top with one pair of bottoms, or one dress or tracksuit")
+        problems.append("it needs a top with one pair of bottoms, or one dress or tracksuit")
 
-    for section in ("hijabs", "shoes", "coats"):
+    for section in FINISHING:
         if section in suitable and count[section] != 1:
             problems.append(f"it needs exactly one item from {section}")
     return problems
