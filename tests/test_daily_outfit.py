@@ -12,6 +12,7 @@ from outfitiq.outfit import (
     choose_outfit,
     closest_matches,
     gaps,
+    not_rainproof,
     problems_with,
     season_of,
     suitable_items,
@@ -78,6 +79,24 @@ def test_a_hijab_not_tagged_for_dinner_still_stands_in():
     suitable = suitable_items(wardrobe, "dinner", weather())
     assert ids(suitable) == {"h1", "d1"}
     assert closest_matches(suitable, "dinner") == ["hijabs"]
+
+
+def test_a_waterproof_coat_comes_first_in_the_rain():
+    wardrobe = Wardrobe(
+        coats=[
+            item("blazer"),
+            item("raincoat", waterproof=True, occasions=["everyday"]),
+            item("summer-mac", waterproof=True, seasons=["summer"]),
+        ]
+    )
+    assert ids(suitable_items(wardrobe, "work", weather(rain=96))) == {"raincoat"}
+    assert ids(suitable_items(wardrobe, "work", weather(rain=10))) == {"blazer"}
+
+
+def test_it_says_when_nothing_is_rainproof():
+    wet, dry = weather(rain=96), weather(rain=10)
+    assert not_rainproof(suitable_items(WARDROBE, "work", wet), wet) == ["shoes", "coats"]
+    assert not_rainproof(suitable_items(WARDROBE, "work", dry), dry) == []
 
 
 def test_missing_sections_are_reported():

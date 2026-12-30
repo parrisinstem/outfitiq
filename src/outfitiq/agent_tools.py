@@ -11,7 +11,7 @@ import requests
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from outfitiq.config import WEEK_PLAN_FILE
-from outfitiq.outfit import can_dress, closest_matches, gaps, suitable_items
+from outfitiq.outfit import can_dress, closest_matches, gaps, not_rainproof, suitable_items
 from outfitiq.plan import WeekPlan, problems_with_week
 from outfitiq.stylist import describe_items
 from outfitiq.wardrobe import Occasion, Wardrobe
@@ -105,6 +105,10 @@ class StylistTools:
             f"Nothing in {section} is tagged {day.occasion}. These are the closest."
             for section in closest_matches(suitable, day.occasion)
         ] + [f"Nothing in {section} suits this day." for section in gaps(suitable, weather)]
+        notes += [
+            f"Rain is likely and nothing in {section} is marked as fine in the rain. Say so."
+            for section in not_rainproof(suitable, weather)
+        ]
         return "\n".join([weather.describe(), describe_items(suitable, with_ids=True), *notes])
 
     def search_wardrobe(self, search: SearchWardrobe) -> str:
