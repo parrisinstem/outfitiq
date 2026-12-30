@@ -7,7 +7,7 @@ import pytest
 import requests
 
 from outfitiq import agent_tools
-from outfitiq.agent import OutOfSteps, run_turn
+from outfitiq.agent import OutOfSteps, describe_call, run_turn
 from outfitiq.agent_tools import StylistTools
 from outfitiq.config import MAX_STEPS
 from outfitiq.wardrobe import Wardrobe, load_wardrobe
@@ -78,10 +78,10 @@ def test_a_good_plan_is_saved(tools):
         ([work(MONDAY, "made-up")], "'made-up' is not one of the listed ids"),
         ([day(MONDAY, "t1", "b1", "s1", "c1")], "exactly one item from hijabs"),
         ([work(MONDAY, "t1"), work(TUESDAY, "t1")], "t1 was worn the day before"),
-        ([work(MONDAY, "t1"), work(MONDAY, "t2")], "same date is planned twice"),
+        ([work(MONDAY, "t1"), work(MONDAY, "t2")], "same occasion is planned twice"),
         ([work(dt.date(2027, 3, 1), "t1")], "no forecast for 2027-03-01"),
         ([day(MONDAY, "t1", occasion="brunch")], "isn't valid"),
-        ([], "no days"),
+        ([], "no outfits"),
     ],
 )
 def test_a_bad_plan_is_not_saved(tools, days, problem):
@@ -89,6 +89,35 @@ def test_a_bad_plan_is_not_saved(tools, days, problem):
     assert failed
     assert problem in answer
     assert not tools.plan_file.exists()
+
+
+def test_a_day_can_have_an_outfit_for_each_occasion(tools):
+    answer, failed = save(tools, work(MONDAY, "t1"), gym(MONDAY), work(TUESDAY, "t2"))
+    assert not failed
+    assert "Monday 04 January (work)" in answer and "Monday 04 January (gym)" in answer
+
+
+def test_a_repeat_is_caught_on_a_day_with_two_outfits(tools):
+    answer, failed = save(tools, work(MONDAY, "t1"), gym(MONDAY), work(TUESDAY, "t1"))
+    assert failed
+    assert "Tuesday 05 January (work): t1 was worn the day before" in answer
+
+
+def test_it_is_told_what_the_plan_leaves_out(tools):
+    tools.run("get_forecast", {})
+    for occasion in ("work", "gym"):
+        tools.run("get_clothes_for_day", {"date": str(MONDAY), "occasion": occasion})
+    answer, _ = tools.run("save_week_plan", {"days": [work(MONDAY, "t1")]})
+    assert "not in the plan: Monday 04 January (gym)" in answer
+    answer, _ = tools.run("save_week_plan", {"days": [work(MONDAY, "t1"), gym(MONDAY)]})
+    assert "not in the plan" not in answer
+
+
+def test_each_call_is_described_on_screen():
+    assert describe_call("get_forecast", {}) == "get_forecast"
+    clothes = {"date": "2027-01-04", "occasion": "gym"}
+    assert describe_call("get_clothes_for_day", clothes) == "get_clothes_for_day: 2027-01-04, gym"
+    assert describe_call("save_week_plan", {"days": [1, 2]}) == "save_week_plan: 2 outfits"
 
 
 def test_a_repeat_is_allowed_when_there_is_nothing_else(tools):

@@ -14,7 +14,7 @@ Set your city in `.env` first, as `OUTFITIQ_CITY=London`. Then tell Iris what yo
 
 > Plan my week. Office Monday to Wednesday, gym Thursday, dinner out on Friday.
 
-Lines in brackets show each tool Iris chooses to use. The plan is saved in `data/week_plan.json`, which git ignores because it shows where you'll be and when.
+A day can have several outfits, such as the office and then the gym. Lines in brackets show each tool Iris chooses to use, and what it asked for. The plan is saved in `data/week_plan.json`, which git ignores because it shows where you'll be and when.
 
 ## How it works
 
@@ -42,6 +42,10 @@ Running stage 03 seven times wouldn't plan a week either. Each run knows nothing
 - **Checks before saving:** code confirms that every item is yours and suits the day, each outfit is complete, and no top, dress or tracksuit is worn two days running when there is another choice. If not, nothing is saved and Claude is told what to fix.
 - **Few powers:** the only thing it can change is the week plan. It can't edit the wardrobe.
 - **Failures are answers:** if the weather service is down, Claude is told, so it can explain.
+
+## What went wrong
+
+The first real week asked for nine outfits: the office on five days, the gym on three of them and a birthday dinner. Only five were saved, because a plan could hold one outfit per date. Iris had to drop the rest, and didn't mention all of them. Now a day can have an outfit for each occasion, and code tells Iris about anything it looked up but left out.
 
 ## Where the code is
 

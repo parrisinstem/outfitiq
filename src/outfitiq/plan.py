@@ -17,39 +17,45 @@ class DayPlan(Outfit):
     occasion: Occasion
 
 
+Slot = tuple[dt.date, Occasion]  # what one outfit is for, such as Monday's gym
+
+
 class WeekPlan(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    days: list[DayPlan] = Field(description="One entry per day, in date order")
+    days: list[DayPlan] = Field(
+        description="One entry per outfit, in date order. A day can have several, one per occasion"
+    )
 
 
-def problems_with_week(plan: WeekPlan, suitable_for: dict[dt.date, Suitable]) -> list[str]:
-    """Check every day on its own, then check for repeats. An empty list means it passed."""
+def problems_with_week(plan: WeekPlan, suitable_for: dict[Slot, Suitable]) -> list[str]:
+    """Check every outfit on its own, then check for repeats. An empty list means it passed."""
     if not plan.days:
-        return ["the plan has no days in it"]
-    dates = [day.date for day in plan.days]
-    if len(set(dates)) != len(dates):
-        return ["the same date is planned twice"]
+        return ["the plan has no outfits in it"]
+    slots = [(day.date, day.occasion) for day in plan.days]
+    if len(set(slots)) != len(slots):
+        return ["the same occasion is planned twice on one date"]
 
     problems = []
     for day in plan.days:
-        for problem in problems_with(day, suitable_for[day.date]):
-            problems.append(f"{day.date:%A %d %B}: {problem}")
+        for problem in problems_with(day, suitable_for[day.date, day.occasion]):
+            problems.append(f"{day.date:%A %d %B} ({day.occasion}): {problem}")
 
-    by_date = {day.date: day for day in plan.days}
+    worn_on: dict[dt.date, set[str]] = {}
     for day in plan.days:
-        day_before = by_date.get(day.date - dt.timedelta(days=1))
-        if day_before is None:
-            continue
+        worn_on.setdefault(day.date, set()).update(day.item_ids)
+    for day in plan.days:
+        worn_yesterday = worn_on.get(day.date - dt.timedelta(days=1), set())
         options = {
             item.id
             for section in MAIN_PIECES
-            for item in suitable_for[day.date].get(section, [])
+            for item in suitable_for[day.date, day.occasion].get(section, [])
         }
-        repeated = options & set(day.item_ids) & set(day_before.item_ids)
+        repeated = options & set(day.item_ids) & worn_yesterday
         # With nothing else to wear, a repeat is allowed.
-        if repeated and options - set(day_before.item_ids):
+        if repeated and options - worn_yesterday:
             problems.append(
-                f"{day.date:%A %d %B}: {', '.join(sorted(repeated))} was worn the day before"
+                f"{day.date:%A %d %B} ({day.occasion}): "
+                f"{', '.join(sorted(repeated))} was worn the day before"
             )
     return problems
