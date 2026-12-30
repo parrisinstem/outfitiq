@@ -7,6 +7,7 @@ Or search for something else: uv run python 05-mcp-server/client.py navy
 """
 
 import asyncio
+import os
 import sys
 from pathlib import Path
 
@@ -15,10 +16,14 @@ from mcp import Client, StdioServerParameters
 SERVER = Path(__file__).with_name("server.py")
 word = sys.argv[1] if len(sys.argv) > 1 else "black"
 
+# MCP starts the server without your settings, so secrets don't leak into it. Pass on ours only.
+settings = {name: value for name, value in os.environ.items() if name.startswith("OUTFITIQ_")}
+
 
 async def main() -> None:
     # The client starts the server as a second program, and stops it at the end.
-    async with Client(StdioServerParameters(command=sys.executable, args=[str(SERVER)])) as client:
+    server = StdioServerParameters(command=sys.executable, args=[str(SERVER)], env=settings)
+    async with Client(server) as client:
         print("Tools, for the model to call:")
         for tool in (await client.list_tools()).tools:
             print(f"- {tool.name}({', '.join(tool.input_schema.get('properties', {}))})")

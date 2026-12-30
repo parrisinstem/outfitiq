@@ -16,6 +16,8 @@ uv run python 05-mcp-server/client.py
 
 This shows what an app sees when it connects. It uses no AI and costs nothing. Add a word, such as `navy`, to search for something else.
 
+Put `OUTFITIQ_DATA=data/test` in front to use the made-up wardrobe instead of the real one.
+
 To click around instead, use the MCP Inspector, which needs [Node.js](https://nodejs.org/):
 
 ```bash
@@ -79,6 +81,10 @@ The tools themselves are the ones from stage 04. `mcp_server.py` only describes 
 - **Fresh data every time:** an app can leave the server running for days, so each call reads the wardrobe and the forecast again.
 - **One step instead of two:** in stage 04 Claude must get the forecast before the clothes. Here `get_clothes_for_day` gets its own forecast, so another app can't call them in the wrong order.
 - **Settings by hand:** the MCP library can write Claude Desktop's settings for you, but it starts the server outside this project, where the `outfitiq` code isn't installed. The settings above point at the project folder instead.
+
+## What went wrong
+
+The test client ignored `OUTFITIQ_DATA=data/test` and showed the real wardrobe. MCP starts the server without the settings from your terminal, so that secrets don't reach a program you may not have written. The client now passes on the `OUTFITIQ_` settings by name. For Claude Desktop, settings come from `.env`.
 
 ## Limits
 
