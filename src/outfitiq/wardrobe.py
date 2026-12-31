@@ -5,6 +5,7 @@ and add only what is special about that type of clothing.
 """
 
 import json
+import re
 from pathlib import Path
 from typing import Literal
 
@@ -103,6 +104,29 @@ class Wardrobe(BaseModel):
 def load_wardrobe(path: Path = WARDROBE_FILE) -> Wardrobe:
     """Read the file and check it. Raises an error that names the bad item."""
     return Wardrobe.model_validate_json(path.read_text(encoding="utf-8"))
+
+
+def words_in(text: str) -> list[str]:
+    return re.findall(r"[a-z0-9]+", text.lower())
+
+
+def matches(section: str, item: Item, search: str) -> bool:
+    """Does the item match every word in the search?
+
+    A word has to match the start of a word, so "red" doesn't find "tailored". Dropping
+    a final s lets "coat" and "coats" find the same things.
+    """
+    text = [section]
+    for name, value in item.model_dump(exclude={"id"}).items():
+        if value is True:
+            text.append(name)  # "waterproof" finds only coats where that is true
+        elif isinstance(value, list):
+            text += value
+        elif isinstance(value, str):
+            text.append(value)
+    words = words_in(" ".join(text))
+    wanted = [word.removesuffix("s") for word in words_in(search)]
+    return bool(wanted) and all(any(word.startswith(want) for word in words) for want in wanted)
 
 
 def add_item(wardrobe: Wardrobe, section: str, details: dict) -> Wardrobe:

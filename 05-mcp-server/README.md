@@ -14,7 +14,7 @@ It uses the Model Context Protocol (MCP), a shared standard for connecting AI ap
 uv run python 05-mcp-server/client.py
 ```
 
-This shows what an app sees when it connects. It uses no AI and costs nothing. Add a word, such as `navy`, to search for something else.
+This shows what an app sees when it connects. It uses no AI and costs nothing. Add words, such as `navy hijab`, to search for something else.
 
 Put `OUTFITIQ_DATA=data/test` in front to use the made-up wardrobe instead of the real one.
 
@@ -84,7 +84,9 @@ The tools themselves are the ones from stage 04. `mcp_server.py` only describes 
 
 ## What went wrong
 
-The test client ignored `OUTFITIQ_DATA=data/test` and showed the real wardrobe. MCP starts the server without the settings from your terminal, so that secrets don't reach a program you may not have written. The client now passes on the `OUTFITIQ_` settings by name. For Claude Desktop, settings come from `.env`.
+The test client ignored `OUTFITIQ_DATA=data/test` and showed the real wardrobe. MCP starts the server without the settings from your terminal, so that secrets don't reach a program you may not have written. The client now passes on the `OUTFITIQ_` settings by name. Claude Desktop reads only your city from `.env`. It can't use `OUTFITIQ_DATA` from there, because that setting is read before `.env` is loaded.
+
+The search, which came from stage 04, looked for letters anywhere in an item. "Red" found a tailored blazer, "navy hijab" found nothing, and "waterproof" found every coat, because it matched the name of an empty detail. Now each word has to match the start of a word, and an item has to match all of them.
 
 ## Limits
 

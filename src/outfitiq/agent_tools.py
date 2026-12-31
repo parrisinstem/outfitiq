@@ -21,7 +21,7 @@ from outfitiq.outfit import (
 )
 from outfitiq.plan import Slot, WeekPlan, problems_with_week
 from outfitiq.stylist import describe_items
-from outfitiq.wardrobe import Occasion, Wardrobe
+from outfitiq.wardrobe import Occasion, Wardrobe, matches
 from outfitiq.weather import Weather, get_forecast
 
 
@@ -44,10 +44,13 @@ You can make several calls at once."""
 
 
 class SearchWardrobe(ToolInput):
-    """Search the whole wardrobe for a word, whatever the weather. Use it for questions \
+    """Search the whole wardrobe, whatever the weather. Use it for questions \
 about what the person owns, not for choosing an outfit."""
 
-    word: str = Field(description="One word, such as a colour, a texture or a type of clothing")
+    words: str = Field(
+        description="A colour, texture or type of clothing, or several, such as 'navy hijab'. "
+        "Items must match every word"
+    )
 
 
 class SaveWeekPlan(WeekPlan):
@@ -125,15 +128,12 @@ class StylistTools:
         return "\n".join([weather.describe(), describe_items(suitable, with_ids=True), *notes])
 
     def search_wardrobe(self, search: SearchWardrobe) -> str:
-        word = search.word.strip().lower()
         found = {
-            section: [
-                item for item in items if word in f"{section} {item.model_dump_json()}".lower()
-            ]
+            section: [item for item in items if matches(section, item, search.words)]
             for section, items in self.wardrobe.sections().items()
         }
         found = {section: items for section, items in found.items() if items}
-        return describe_items(found, with_ids=True) if found else f"Nothing matches {word!r}"
+        return describe_items(found, with_ids=True) if found else f"Nothing matches {search.words!r}"
 
     def save_week_plan(self, plan: SaveWeekPlan) -> str:
         # Work out what suits each day again, so the check doesn't rely on Claude having looked.

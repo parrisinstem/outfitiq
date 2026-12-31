@@ -141,9 +141,9 @@ def test_it_says_when_a_day_has_no_outfit(tools):
 
 
 def test_search(tools):
-    answer, _ = tools.run("search_wardrobe", {"word": "Navy"})
+    answer, _ = tools.run("search_wardrobe", {"words": "Navy"})
     assert "[t1]" in answer and "[t2]" not in answer
-    assert "Nothing matches" in tools.run("search_wardrobe", {"word": "tartan"})[0]
+    assert "Nothing matches" in tools.run("search_wardrobe", {"words": "tartan"})[0]
 
 
 def test_tool_failures_are_reported_not_raised(tools, monkeypatch):

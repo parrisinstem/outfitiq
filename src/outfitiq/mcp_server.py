@@ -63,11 +63,17 @@ def run(name: str, tool_input: dict, needs_forecast: bool = False) -> str:
 
 @mcp.tool(annotations=READ_ONLY)
 def search_wardrobe(
-    word: Annotated[str, Field(description="One word, such as a colour, texture or type of clothing")],
+    words: Annotated[
+        str,
+        Field(
+            description="A colour, texture or type of clothing, or several, such as 'navy hijab'. "
+            "Items must match every word"
+        ),
+    ],
 ) -> str:
-    """Search everything the person owns for a word, whatever the weather. Use it for
+    """Search everything the person owns, whatever the weather. Use it for
     questions about what they own, not for choosing an outfit."""
-    return run("search_wardrobe", {"word": word})
+    return run("search_wardrobe", {"words": words})
 
 
 @mcp.tool(annotations=READ_ONLY)
