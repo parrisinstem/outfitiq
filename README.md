@@ -19,7 +19,7 @@ It is being built in small stages, and each one works on its own.
 | [02 Photo tagging](02-prompting/) | A photo becomes a wardrobe entry | Done |
 | [03 Daily outfit](03-tools/) | Today's outfit for the real weather | Built |
 | [04 Chat and plan my week](04-agent/) | An agent that plans seven days | Built |
-| [05 Wardrobe server](05-mcp-server/) | Other apps can search the wardrobe | Planned |
+| [05 Wardrobe server](05-mcp-server/) | Other apps can search the wardrobe | Built |
 
 Suggestions from shops, for things you don't own, are planned for a later version.
 
@@ -69,6 +69,8 @@ tests/              Checks that run without calling Claude
 **Code sets the rules, Claude has the taste:** For the daily outfit, code picks out the clothes that suit the day and checks the final answer. Claude only chooses the combination. That keeps the rules reliable and the advice human.
 
 **An agent only where one is needed:** The daily outfit follows fixed steps. A week doesn't, because each day depends on your diary and on the days before it, so there Claude chooses which tools to use. It gets ten steps at most, and code checks the plan before saving it.
+
+**Other apps can look but not change:** The wardrobe server gives apps such as Claude Desktop a way to search the clothes and see what suits a day. It has no tool that edits or saves anything.
 
 **A person approves every tag:** Claude suggests the details from a photo, and nothing is saved until you say yes.
 
