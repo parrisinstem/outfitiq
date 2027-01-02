@@ -28,8 +28,10 @@ WARDROBE = Wardrobe(
 
 @pytest.fixture(autouse=True)
 def stand_ins(monkeypatch):
-    day = Weather(place="London", date=MONDAY, feels_like_low=1, feels_like_high=7, rain_chance=20)
-    monkeypatch.setattr(agent_tools, "get_forecast", lambda city: [day])
+    def forecast(city):
+        return [Weather(place=city, date=MONDAY, feels_like_low=1, feels_like_high=7, rain_chance=20)]
+
+    monkeypatch.setattr(agent_tools, "get_forecast", forecast)
     monkeypatch.setattr(mcp_server, "load_wardrobe", lambda: WARDROBE)
     monkeypatch.setenv("OUTFITIQ_CITY", "London")
 
@@ -68,6 +70,12 @@ def test_clothes_for_a_day_get_their_own_forecast():
     assert "[t1]" in answer and "[t-gym]" not in answer
 
 
+def test_a_day_away_from_home():
+    answer, failed = call("get_clothes_for_day", date=str(MONDAY), occasion="work", city="Leeds")
+    assert not failed
+    assert "Leeds, Monday 04 January" in answer and "London" not in answer
+
+
 @pytest.mark.parametrize(
     ("arguments", "problem"),
     [
@@ -86,6 +94,7 @@ def test_a_missing_city_only_stops_the_weather_tools(monkeypatch):
     assert call("search_wardrobe", words="navy")[1] is False
     answer, failed = call("get_forecast")
     assert failed and "OUTFITIQ_CITY" in answer
+    assert call("get_forecast", city="Leeds")[1] is False
 
 
 def test_resources():

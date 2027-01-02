@@ -27,7 +27,7 @@ for week in weeks:
     with tempfile.TemporaryDirectory() as folder:
         plan_file = Path(folder) / "week_plan.json"
         tools = StylistTools(wardrobe, "Testville", plan_file)
-        tools.forecast = week.forecast()  # already filled in, so no real forecast is fetched
+        tools.forecasts["testville"] = week.forecast()  # already filled in, so no real forecast is fetched
         try:
             reply, _ = run_turn(
                 client, tools, [{"role": "user", "content": week.message}], system_prompt(MONDAY)

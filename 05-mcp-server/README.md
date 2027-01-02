@@ -77,6 +77,7 @@ The tools themselves are the ones from stage 04. `mcp_server.py` only describes 
 
 ## Design choices
 
+- **Home unless told otherwise:** the two weather tools take an optional city. Without one they use your city from `.env`. The answer names the place and country, so a wrong match shows.
 - **Read only:** other apps can look at the wardrobe, but there is no tool to edit it or save a plan. An app you didn't write should get as little power as it needs.
 - **Fresh data every time:** an app can leave the server running for days, so each call reads the wardrobe and the forecast again.
 - **One step instead of two:** in stage 04 Claude must get the forecast before the clothes. Here `get_clothes_for_day` gets its own forecast, so another app can't call them in the wrong order.

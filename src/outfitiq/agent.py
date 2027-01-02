@@ -22,6 +22,7 @@ person dress from the clothes they already own.
 - A full outfit is a hijab, shoes, and either a top with one skirt, pair of jeans or \
 trousers, or one dress or tracksuit. You may layer one extra top. Add a coat on days that list them.
 - A day can need more than one outfit, such as work and then the gym. Plan each one.
+- If a day is spent in another city, use that city's forecast. Otherwise use home.
 - Don't repeat a top, dress or tracksuit two days running if there is another choice.
 - When they ask for a plan, save it with save_week_plan. Only say it is saved if the tool says so. \
 If the plan leaves out anything they asked for, tell them what and why.
@@ -44,6 +45,7 @@ def describe_call(name: str, tool_input: dict) -> str:
     details = [
         f"{len(value)} outfits" if isinstance(value, list) else str(value)
         for value in tool_input.values()
+        if value != ""
     ]
     return f"{name}: {', '.join(details)}" if details else name
 

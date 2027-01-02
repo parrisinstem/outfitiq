@@ -34,17 +34,19 @@ WARDROBE = Wardrobe(
 
 @pytest.fixture
 def tools(tmp_path, monkeypatch):
-    week = [
-        Weather(
-            place="London",
-            date=MONDAY + dt.timedelta(days=n),
-            feels_like_low=1,
-            feels_like_high=7,
-            rain_chance=20,
-        )
-        for n in range(7)
-    ]
-    monkeypatch.setattr(agent_tools, "get_forecast", lambda city: week)
+    def week(city):
+        return [
+            Weather(
+                place=city,
+                date=MONDAY + dt.timedelta(days=n),
+                feels_like_low=1,
+                feels_like_high=25 if city == "Dubai" else 7,
+                rain_chance=20,
+            )
+            for n in range(7)
+        ]
+
+    monkeypatch.setattr(agent_tools, "get_forecast", week)
     return StylistTools(WARDROBE, "London", tmp_path / "week_plan.json")
 
 
@@ -117,6 +119,7 @@ def test_each_call_is_described_on_screen():
     assert describe_call("get_forecast", {}) == "get_forecast"
     clothes = {"date": "2027-01-04", "occasion": "gym"}
     assert describe_call("get_clothes_for_day", clothes) == "get_clothes_for_day: 2027-01-04, gym"
+    assert describe_call("get_forecast", {"city": ""}) == "get_forecast"
     assert describe_call("save_week_plan", {"days": [1, 2]}) == "save_week_plan: 2 outfits"
 
 
@@ -132,6 +135,25 @@ def test_clothes_need_a_forecast_first(tools):
     answer, failed = tools.run("get_clothes_for_day", request)
     assert not failed
     assert "[t1]" in answer and "[g1]" not in answer
+
+
+def test_a_day_away_uses_that_citys_weather(tools):
+    request = {"date": str(MONDAY), "occasion": "work", "city": "Dubai"}
+    tools.run("get_forecast", {})
+    assert tools.run("get_clothes_for_day", request) == ("Call get_forecast for Dubai first", True)
+    tools.run("get_forecast", {"city": "dubai "})  # the same place, typed differently
+    tools.run("get_forecast", {"city": "Dubai"})
+    assert len(tools.forecasts) == 2
+
+
+def test_a_plan_is_checked_against_the_right_city(tools):
+    tools.run("get_forecast", {"city": "Dubai"})
+    no_coat = day(MONDAY, "h1", "t1", "b1", "s1")
+    answer, failed = save(tools, no_coat)
+    assert failed and "coats" in answer
+    answer, failed = save(tools, no_coat | {"city": "Dubai"})
+    assert not failed
+    assert "(work, Dubai)" in answer
 
 
 def test_it_says_when_a_day_has_no_outfit(tools):
@@ -222,4 +244,4 @@ def test_a_cut_off_reply_runs_no_tools(tools):
     client = FakeClaude(reply("max_tokens", call("a", "save_week_plan", days=[])))
     with pytest.raises(RuntimeError, match="max_tokens"):
         ask(client, tools, QUESTION)
-    assert not tools.forecast
+    assert not tools.forecasts

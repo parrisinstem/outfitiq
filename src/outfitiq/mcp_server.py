@@ -19,7 +19,7 @@ from mcp.server.mcpserver.exceptions import ResourceNotFoundError, ToolError
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from outfitiq.agent_tools import StylistTools
+from outfitiq.agent_tools import CITY_HELP, StylistTools
 from outfitiq.config import ENV_FILE
 from outfitiq.stylist import describe_items
 from outfitiq.wardrobe import Occasion, load_wardrobe
@@ -39,19 +39,23 @@ mcp = MCPServer(
 # A hint to the app that these tools change nothing. It is not a security control.
 READ_ONLY = ToolAnnotations(read_only_hint=True)
 
+City = Annotated[str, Field(description=CITY_HELP)]
 
-def run(name: str, tool_input: dict, needs_forecast: bool = False) -> str:
+
+def run(name: str, tool_input: dict) -> str:
     """Run one of the stage 04 tools, and pass on any failure in the way MCP expects.
 
     The tools are set up afresh each time. An app can leave this server running for
     days, so a saved forecast or an old copy of the wardrobe would go out of date.
     """
-    city = os.environ.get("OUTFITIQ_CITY", "")
-    if needs_forecast and not city:
-        raise ToolError("Add your city to .env, such as OUTFITIQ_CITY=London")
-    tools = StylistTools(load_wardrobe(), city)
-    calls = [("get_forecast", {})] if needs_forecast else []
-    for call_name, call_input in [*calls, (name, tool_input)]:
+    home = os.environ.get("OUTFITIQ_CITY", "")
+    calls = [(name, tool_input)]
+    if "city" in tool_input:  # a tool that needs the weather
+        if not (tool_input["city"].strip() or home):
+            raise ToolError("Name a city, or add your own to .env, such as OUTFITIQ_CITY=London")
+        calls.insert(0, ("get_forecast", {"city": tool_input["city"]}))
+    tools = StylistTools(load_wardrobe(), home)
+    for call_name, call_input in calls:
         answer, failed = tools.run(call_name, call_input)
         if failed:
             raise ToolError(answer)
@@ -77,19 +81,21 @@ def search_wardrobe(
 
 
 @mcp.tool(annotations=READ_ONLY)
-def get_forecast() -> str:
-    """Get the weather at the person's home for the next seven days, starting today."""
-    return run("get_forecast", {}, needs_forecast=True)
+def get_forecast(city: City = "") -> str:
+    """Get the weather for the next seven days, starting today, at the person's home or in
+    another city."""
+    return run("get_forecast", {"city": city})
 
 
 @mcp.tool(annotations=READ_ONLY)
 def get_clothes_for_day(
     date: Annotated[dt.date, Field(description="A date in the next seven days, as YYYY-MM-DD")],
     occasion: Occasion,
+    city: City = "",
 ) -> str:
     """Get the clothes that suit one day, already filtered by occasion and that day's
     weather. Use it whenever you choose an outfit."""
-    return run("get_clothes_for_day", {"date": date, "occasion": occasion}, needs_forecast=True)
+    return run("get_clothes_for_day", {"date": date, "occasion": occasion, "city": city})
 
 
 # Resources: the app or the person decides when to load these. Each has an address.

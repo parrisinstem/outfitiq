@@ -11,10 +11,11 @@ MAIN_PIECES = ("tops", *ONE_PIECE)  # what people notice if you wear it two days
 
 
 class DayPlan(Outfit):
-    """An outfit, as in stage 03, plus the day and occasion it is for."""
+    """An outfit, as in stage 03, plus the day, occasion and place it is for."""
 
     date: dt.date
     occasion: Occasion
+    city: str = Field(default="", description="The same city you gave get_clothes_for_day, if any")
 
 
 Slot = tuple[dt.date, Occasion]  # what one outfit is for, such as Monday's gym
