@@ -89,8 +89,11 @@ The test client ignored `OUTFITIQ_DATA=data/test` and showed the real wardrobe. 
 
 The search, which came from stage 04, looked for letters anywhere in an item. "Red" found a tailored blazer, "navy hijab" found nothing, and "waterproof" found every coat, because it matched the name of an empty detail. Now each word has to match the start of a word, and an item has to match all of them.
 
+The first question about another city skipped this server. Claude Desktop has its own weather tool, so it used that and repeated the last outfit. The descriptions now say to call `get_clothes_for_day` again for each new city. Asking this server for "Cornwall" would have given Cornwall in the United States, because the weather service only knows towns and cities. The description now says to use the main town.
+
 ## Limits
 
+- **The other app chooses its tools:** descriptions can steer it towards these ones, but can't force it.
 - **The outfit isn't checked:** the server controls which clothes it offers. The final choice is made in the other app, where this code can't check it.
 - **One computer, one person:** the server runs on your own machine. Sharing it online would need sign-in, so that people see only their own clothes.
 - **The other app sees your data:** the forecast includes your city, and the search returns your clothes. Connect only apps you trust.

@@ -26,7 +26,8 @@ from outfitiq.weather import Weather, get_forecast
 
 
 CITY_HELP = (
-    "Only for a day away from home, such as 'Birmingham'. Leave it out for home. If the forecast "
+    "Only for a day away from home, such as 'Birmingham'. Leave it out for home. It must be a town "
+    "or city: for a county or region, use its main town, such as Truro for Cornwall. If the forecast "
     "is for the wrong country, add the country's full name: 'Cambridge, United States'"
 )
 
