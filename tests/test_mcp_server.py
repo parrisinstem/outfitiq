@@ -56,7 +56,7 @@ def test_it_offers_only_tools_that_change_nothing():
 
 
 def test_search():
-    answer, failed = call("search_wardrobe", word="navy")
+    answer, failed = call("search_wardrobe", words="navy")
     assert not failed
     assert "[t1]" in answer and "[b1]" not in answer
 
@@ -83,7 +83,7 @@ def test_the_model_is_told_what_went_wrong(arguments, problem):
 
 def test_a_missing_city_only_stops_the_weather_tools(monkeypatch):
     monkeypatch.delenv("OUTFITIQ_CITY")
-    assert call("search_wardrobe", word="navy")[1] is False
+    assert call("search_wardrobe", words="navy")[1] is False
     answer, failed = call("get_forecast")
     assert failed and "OUTFITIQ_CITY" in answer
 

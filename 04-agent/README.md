@@ -27,7 +27,7 @@ A day can have several outfits, such as the office and then the gym. Lines in br
 |---|---|
 | `get_forecast` | The next seven days of weather at home |
 | `get_clothes_for_day` | The clothes that suit one day and occasion, using the filter from stage 03 |
-| `search_wardrobe` | Finds clothes by a word, such as "navy" |
+| `search_wardrobe` | Finds clothes that match every word, such as "navy hijab" |
 | `save_week_plan` | Checks a plan against the rules, then saves it |
 
 ## Why this one is an agent

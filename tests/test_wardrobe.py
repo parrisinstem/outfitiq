@@ -4,7 +4,7 @@ import pytest
 from pydantic import ValidationError
 
 from outfitiq.stylist import build_system_prompt
-from outfitiq.wardrobe import Wardrobe, load_wardrobe
+from outfitiq.wardrobe import Coat, Wardrobe, load_wardrobe, matches
 
 HIJAB = {
     "id": "h1",
@@ -48,3 +48,31 @@ def test_the_stylist_is_told_about_items_and_empty_sections():
     assert "texture: chiffon" in prompt
     assert "occasions: work, dinner" in prompt
     assert "coats:\n- (empty)" in prompt
+
+
+@pytest.mark.parametrize(
+    ("search", "found"),
+    [
+        ("navy", True),
+        ("Navy coat", True),
+        ("tailored coats", True),
+        ("winter", True),
+        ("red", False),  # not the end of "tailored"
+        ("navy hijab", False),
+        ("waterproof", False),
+        ("rain", False),
+        ("", False),
+        ("?", False),
+    ],
+)
+def test_search_matches_whole_words(search, found):
+    coat = Coat(
+        id="red-1", name="Navy tailored coat", colour="navy", occasions=["work"], seasons=["winter"], waterproof=False
+    )
+    assert matches("coats", coat, search) is found
+
+
+def test_search_finds_a_detail_only_when_it_is_true():
+    details = {"id": "c1", "name": "Parka", "colour": "navy", "occasions": [], "seasons": ["all"]}
+    assert matches("coats", Coat(**details, waterproof=True), "waterproof")
+    assert not matches("coats", Coat(**details), "waterproof")
