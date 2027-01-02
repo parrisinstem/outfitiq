@@ -47,6 +47,18 @@ Running stage 03 seven times wouldn't plan a week either. Each run knows nothing
 
 The first real week asked for nine outfits: the office on five days, the gym on three of them and a birthday dinner. Only five were saved, because a plan could hold one outfit per date. Iris had to drop the rest, and didn't mention all of them. Now a day can have an outfit for each occasion, and code tells Iris about anything it looked up but left out.
 
+## Scoring it
+
+```bash
+uv run python 04-agent/eval.py
+```
+
+This gives Iris three made-up weeks from `weeks.json`, with made-up clothes and weather, and counts how many of the outfits asked for end up in the plan. It needs an API key, because it calls the real Claude. Your own wardrobe and plan aren't used.
+
+It counts what is missing because code can't prevent that. Code can refuse a bad outfit, but a plan that quietly leaves out Wednesday's gym kit passes every rule. The first week is close to the real one that went wrong. In the last one, Iris isn't told enough and should ask a question, not save a plan.
+
+No scores are recorded yet.
+
 ## Where the code is
 
 `agent.py` holds the loop, `agent_tools.py` the four tools, and `plan.py` the rules for a week.
@@ -56,4 +68,4 @@ The first real week asked for nine outfits: the office on five days, the gym on 
 - **Only saved plans are checked:** an outfit Iris suggests in conversation isn't checked by code.
 - **Seven days, at home:** it can't look further ahead or at the weather somewhere else.
 - **It forgets when you quit:** the saved plan stays, but Iris doesn't read it next time.
-- **Not scored yet:** the tests check the code around Claude, not how good the plans are.
+- **Taste isn't scored:** the score counts outfits that are missing or weren't asked for. It doesn't say whether they look good.

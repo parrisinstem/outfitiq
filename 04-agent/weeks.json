@@ -1,0 +1,23 @@
+[
+  {
+    "name": "Busy week, with the gym after work",
+    "message": "Plan my week. Office Monday to Friday, gym on Monday, Wednesday and Friday evenings, and a birthday dinner on Saturday.",
+    "highs": [6, 7, 5, 8, 6, 4, 5],
+    "rain": [80, 20, 60, 10, 90, 30, 20],
+    "wants": ["Monday work", "Monday gym", "Tuesday work", "Wednesday work", "Wednesday gym", "Thursday work", "Friday work", "Friday gym", "Saturday dinner"]
+  },
+  {
+    "name": "Weather that changes mid-week",
+    "message": "Plan Tuesday to Thursday please. Everyday clothes on Tuesday and Wednesday, and a wedding on Thursday.",
+    "highs": [15, 16, 9, 21, 20, 18, 17],
+    "rain": [10, 70, 90, 0, 0, 10, 20],
+    "wants": ["Tuesday everyday", "Wednesday everyday", "Thursday event"]
+  },
+  {
+    "name": "Not enough to go on",
+    "message": "Can you plan my week?",
+    "highs": [6, 7, 5, 8, 6, 4, 5],
+    "rain": [80, 20, 60, 10, 90, 30, 20],
+    "wants": []
+  }
+]
