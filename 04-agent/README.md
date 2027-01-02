@@ -14,6 +14,8 @@ Set your city in `.env` first, as `OUTFITIQ_CITY=London`. Then tell Iris what yo
 
 > Plan my week. Office Monday to Wednesday, gym Thursday, dinner out on Friday.
 
+If you'll be somewhere else, say where: "Tuesday's office day is in Birmingham." That day then uses Birmingham's weather.
+
 A day can have several outfits, such as the office and then the gym. Lines in brackets show each tool Iris chooses to use, and what it asked for. The plan is saved in `data/week_plan.json`, which git ignores because it shows where you'll be and when.
 
 ## How it works
@@ -25,7 +27,7 @@ A day can have several outfits, such as the office and then the gym. Lines in br
 
 | Tool | What it does |
 |---|---|
-| `get_forecast` | The next seven days of weather at home |
+| `get_forecast` | The next seven days of weather, at home or in another city |
 | `get_clothes_for_day` | The clothes that suit one day and occasion, using the filter from stage 03 |
 | `search_wardrobe` | Finds clothes that match every word, such as "navy hijab" |
 | `save_week_plan` | Checks a plan against the rules, then saves it |
@@ -66,6 +68,6 @@ No scores are recorded yet.
 ## Limits
 
 - **Only saved plans are checked:** an outfit Iris suggests in conversation isn't checked by code.
-- **Seven days, at home:** it can't look further ahead or at the weather somewhere else.
+- **Seven days:** it can't look further ahead.
 - **It forgets when you quit:** the saved plan stays, but Iris doesn't read it next time.
 - **Taste isn't scored:** the score counts outfits that are missing or weren't asked for. It doesn't say whether they look good.

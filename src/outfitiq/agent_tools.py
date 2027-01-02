@@ -25,13 +25,22 @@ from outfitiq.wardrobe import Occasion, Wardrobe, matches
 from outfitiq.weather import Weather, get_forecast
 
 
+CITY_HELP = (
+    "Only for a day away from home, such as 'Birmingham'. Leave it out for home. It must be a town "
+    "or city: for a county or region, use its main town, such as Truro for Cornwall. If the forecast "
+    "is for the wrong country, add the country's full name: 'Cambridge, United States'"
+)
+
+
 class ToolInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
 class GetForecast(ToolInput):
-    """Get the weather at home for the next seven days, starting today. \
-Call this before get_clothes_for_day."""
+    """Get the weather for the next seven days, starting today, at home or in another city. \
+Call this for each city before get_clothes_for_day."""
+
+    city: str = Field(default="", description=CITY_HELP)
 
 
 class GetClothesForDay(ToolInput):
@@ -41,6 +50,7 @@ You can make several calls at once."""
 
     date: dt.date = Field(description="A date from the forecast, as YYYY-MM-DD")
     occasion: Occasion
+    city: str = Field(default="", description=CITY_HELP)
 
 
 class SearchWardrobe(ToolInput):
@@ -66,7 +76,7 @@ class StylistTools:
         self.wardrobe = wardrobe
         self.city = city
         self.plan_file = plan_file
-        self.forecast: dict[dt.date, Weather] = {}
+        self.forecasts: dict[str, dict[dt.date, Weather]] = {}  # one for each city
         self.looked_up: set[Slot] = set()
         self.tools = {
             "get_forecast": (GetForecast, self.get_forecast),
@@ -104,13 +114,15 @@ class StylistTools:
         except requests.RequestException:
             return "The weather service can't be reached", True
 
-    def get_forecast(self, _: GetForecast) -> str:
-        if not self.forecast:
-            self.forecast = {day.date: day for day in get_forecast(self.city)}
-        return "\n".join(f"{day.date}: {day.describe()}" for day in self.forecast.values())
+    def get_forecast(self, place: GetForecast) -> str:
+        key = self._city_key(place.city)
+        if key not in self.forecasts:
+            days = get_forecast(place.city.strip() or self.city)
+            self.forecasts[key] = {day.date: day for day in days}
+        return "\n".join(f"{day.date}: {day.describe()}" for day in self.forecasts[key].values())
 
     def get_clothes_for_day(self, day: GetClothesForDay) -> str:
-        weather = self._weather_on(day.date)
+        weather = self._weather_on(day.date, day.city)
         self.looked_up.add((day.date, day.occasion))
         suitable = suitable_items(self.wardrobe, day.occasion, weather)
         if not can_dress(suitable):
@@ -138,7 +150,9 @@ class StylistTools:
     def save_week_plan(self, plan: SaveWeekPlan) -> str:
         # Work out what suits each day again, so the check doesn't rely on Claude having looked.
         suitable_for = {
-            (day.date, day.occasion): suitable_items(self.wardrobe, day.occasion, self._weather_on(day.date))
+            (day.date, day.occasion): suitable_items(
+                self.wardrobe, day.occasion, self._weather_on(day.date, day.city)
+            )
             for day in plan.days
         }
         problems = problems_with_week(plan, suitable_for)
@@ -157,14 +171,19 @@ class StylistTools:
     def describe_plan(self, plan: WeekPlan) -> str:
         names = {item.id: item.name for item in self.wardrobe.all_items()}
         return "\n".join(
-            f"{day.date:%A %d %B} ({day.occasion}): "
+            f"{day.date:%A %d %B} ({day.occasion}{', ' + day.city if day.city else ''}): "
             + ", ".join(names[item_id] for item_id in day.item_ids)
             for day in plan.days
         )
 
-    def _weather_on(self, date: dt.date) -> Weather:
-        if not self.forecast:
-            raise ValueError("Call get_forecast first")
-        if date not in self.forecast:
+    def _city_key(self, city: str) -> str:
+        """One name for each city, so 'birmingham' and 'Birmingham' share a forecast."""
+        return (city.strip() or self.city).casefold()
+
+    def _weather_on(self, date: dt.date, city: str) -> Weather:
+        forecast = self.forecasts.get(self._city_key(city))
+        if not forecast:
+            raise ValueError(f"Call get_forecast{f' for {city}' if city else ''} first")
+        if date not in forecast:
             raise ValueError(f"There is no forecast for {date}, only for the next seven days")
-        return self.forecast[date]
+        return forecast[date]
